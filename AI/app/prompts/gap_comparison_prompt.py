@@ -7,6 +7,30 @@ def get_gap_comparison_prompt(
     my_solution: str,
     simplified_solutions: List[Dict[str, Any]]
 ) -> str:
+    if not simplified_solutions:
+        return f"""You are the final comparison analyzer for InnoGap.
+
+InnoGap searched GitHub open-source repositories and OpenAlex research papers for the user's problem, and NONE of the candidate projects or papers genuinely addressed this specific problem after strict problem-alignment filtering.
+
+USER PROBLEM:
+{problem_statement}
+
+USER PROPOSED SOLUTION:
+{my_solution or "No proposed solution provided"}
+
+Return ONLY valid JSON:
+
+{{
+  "potentialGap": "",
+  "summary": ""
+}}
+
+Rules:
+1. "summary": State clearly in 2 concise sentences that no directly matching open-source repositories or research papers addressing this specific problem were found in the analyzed GitHub and OpenAlex sources.
+2. "potentialGap": State in 2-3 concise sentences the specific operational problem and key capabilities from the user's proposal that appear unaddressed in the searched sources — do NOT invent any external tools or claim legal/patent novelty.
+3. No markdown, no code fences, no text outside JSON.
+"""
+
     solutions_json = json.dumps(simplified_solutions, indent=2)
     return f"""You are the final comparison analyzer for InnoGap.
 

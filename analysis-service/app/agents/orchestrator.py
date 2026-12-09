@@ -186,7 +186,7 @@ class OrchestratorAgent:
             ),
             trace_collector=trace,
         )
-        if not relevance.relevant or relevance.score < 60:
+        if not relevance.relevant or relevance.score < 70:
             return None
         return (work, relevance.score)
 
@@ -206,7 +206,7 @@ class OrchestratorAgent:
             ),
             trace_collector=trace,
         )
-        if not relevance.relevant or relevance.score < 60:
+        if not relevance.relevant or relevance.score < 70:
             return None
         return (repo, relevance.score)
 
@@ -365,16 +365,14 @@ class OrchestratorAgent:
 
         ranked_solutions = [sol for sol, _ in deduped_pairs]
 
-        # Drop weak Low-similarity outliers if >= 2 stronger Medium/High matches exist
-        strong_solutions = [
+        # Exclude weak/tangential Low-similarity items so unrelated projects are never displayed
+        problem_aligned_solutions = [
             s
             for s in ranked_solutions
             if s.similarity and s.similarity.similarity.capitalize() in ("High", "Medium")
         ]
-        if len(strong_solutions) >= 2:
-            ranked_solutions = strong_solutions
 
-        return {"evaluated_solutions": ranked_solutions}
+        return {"evaluated_solutions": problem_aligned_solutions}
 
     async def _step_synthesize(self, state: OrchestratorState) -> Dict[str, Any]:
         trace = state.get("trace", [])

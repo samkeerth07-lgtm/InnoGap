@@ -5,16 +5,20 @@ from app.utils.llm_client import llm_client
 
 
 async def _run_gap_comparison(input_data: GapComparisonInput) -> GapComparisonOutput:
-    simplified = [
-        {
-            "name": s.get("name", ""),
-            "problem": s.get("problem", ""),
-            "solution": s.get("solution", ""),
-            "technologies": s.get("technologies", []),
-            "similarity": s.get("similarity", {}),
-        }
-        for s in input_data.existingSolutions
-    ]
+    if not input_data.existingSolutions:
+        # Still synthesize a grounded gap summary anchored directly in the user's stated problem
+        simplified = []
+    else:
+        simplified = [
+            {
+                "name": s.get("name", ""),
+                "problem": s.get("problem", ""),
+                "solution": s.get("solution", ""),
+                "technologies": s.get("technologies", []),
+                "similarity": s.get("similarity", {}),
+            }
+            for s in input_data.existingSolutions
+        ]
 
     prompt = get_gap_comparison_prompt(
         problem_statement=input_data.problemStatement,
@@ -30,6 +34,11 @@ async def _run_gap_comparison(input_data: GapComparisonInput) -> GapComparisonOu
         )
         return result
     except Exception:
+        if not input_data.existingSolutions:
+            return GapComparisonOutput(
+                potentialGap="No matching repositories or research papers in the analyzed GitHub and OpenAlex sources directly address the stated problem, indicating an open opportunity space around your proposed capabilities.",
+                summary="No existing repositories or academic papers closely matching this specific problem were retained after problem-first relevance filtering.",
+            )
         return GapComparisonOutput(
             potentialGap="A clear gap could not be determined from the analyzed sources.",
             summary="Related solutions were found and analyzed, but the comparison could not be completed.",

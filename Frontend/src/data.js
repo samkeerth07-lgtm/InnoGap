@@ -5,15 +5,15 @@ export function resultBadgeClass(result) {
       : result
   const value = String(rawValue ?? '').toLowerCase().replace(/[-_]+/g, ' ').trim()
 
-  if (value.includes('new') || value.includes('low')) {
+  if (value.includes('no similar') || value.includes('new') || value.includes('low')) {
     return 'bg-[var(--success-bg)] text-[var(--success-text)]'
   }
 
-  if (value.includes('partial') || value.includes('medium')) {
+  if (value.includes('partial') || value.includes('related') || value.includes('medium')) {
     return 'bg-[var(--warning-bg)] text-[var(--warning-text)]'
   }
 
-  if (value.includes('similar') || value.includes('high')) {
+  if (value.includes('similar') || value.includes('existing') || value.includes('high')) {
     return 'bg-[var(--danger-bg)] text-[var(--danger-text)]'
   }
 
