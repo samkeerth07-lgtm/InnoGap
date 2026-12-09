@@ -94,12 +94,18 @@ export default function AnalysisResultPage({
 
   const getImplementationEvidence = (solution) => {
     const implementation = solution?.implementation || {}
+    const normalizedType = (solution?.type || '').toLowerCase()
+    const isPaper =
+      normalizedType.includes('paper') || normalizedType.includes('research')
+
     return {
-      code: implementation.codeAvailable || Boolean(solution?.sourceUrl),
-      runInstructions: implementation.runInstructionsAvailable || false,
-      prototype: implementation.prototypeMentioned || false,
-      demo: implementation.demoAvailable || false,
-      deployment: implementation.deploymentMentioned || false,
+      isPaper,
+      code: Boolean(implementation.codeAvailable),
+      runInstructions: Boolean(implementation.runInstructionsAvailable),
+      prototype: Boolean(implementation.prototypeMentioned),
+      demo: Boolean(implementation.demoAvailable),
+      deployment: Boolean(implementation.deploymentMentioned),
+      doiAvailable: isPaper && Boolean(solution?.sourceUrl),
     }
   }
 
@@ -402,10 +408,21 @@ ${result.summary || ''}
                       </p>
 
                       <div className="mt-3.5 flex flex-wrap gap-2">
-                        <EvidenceBadge label="Source Code" active={evidence.code} />
-                        <EvidenceBadge label="Run Instructions" active={evidence.runInstructions} />
-                        <EvidenceBadge label="Prototype" active={evidence.prototype} />
-                        <EvidenceBadge label="Demo" active={evidence.demo} />
+                        {evidence.isPaper ? (
+                          <>
+                            <EvidenceBadge label="Peer-Reviewed / Preprint" active />
+                            {evidence.doiAvailable && (
+                              <EvidenceBadge label="DOI Reference" active />
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <EvidenceBadge label="Source Code" active={evidence.code} />
+                            <EvidenceBadge label="Run Instructions" active={evidence.runInstructions} />
+                            <EvidenceBadge label="Prototype" active={evidence.prototype} />
+                            <EvidenceBadge label="Demo" active={evidence.demo} />
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -505,19 +522,32 @@ ${result.summary || ''}
 
               <div className="mt-6 border-t border-[var(--border)] pt-6">
                 <h3 className="text-sm font-bold text-[var(--ink)]">
-                  Implementation Evidence
+                  {getImplementationEvidence(selectedSolution).isPaper
+                    ? 'Publication Evidence'
+                    : 'Implementation Evidence'}
                 </h3>
 
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {Object.entries({
-                    'Source Code': getImplementationEvidence(selectedSolution).code,
-                    'Run Instructions': getImplementationEvidence(selectedSolution).runInstructions,
-                    Prototype: getImplementationEvidence(selectedSolution).prototype,
-                    Demo: getImplementationEvidence(selectedSolution).demo,
-                    Deployment: getImplementationEvidence(selectedSolution).deployment,
-                  }).map(([label, active]) => (
-                    <EvidenceBadge key={label} label={label} active={active} />
-                  ))}
+                  {(() => {
+                    const selEvidence = getImplementationEvidence(selectedSolution)
+                    if (selEvidence.isPaper) {
+                      return (
+                        <>
+                          <EvidenceBadge label="Academic Research Paper" active />
+                          <EvidenceBadge label="DOI Reference" active={selEvidence.doiAvailable} />
+                        </>
+                      )
+                    }
+                    return Object.entries({
+                      'Source Code': selEvidence.code,
+                      'Run Instructions': selEvidence.runInstructions,
+                      Prototype: selEvidence.prototype,
+                      Demo: selEvidence.demo,
+                      Deployment: selEvidence.deployment,
+                    }).map(([label, active]) => (
+                      <EvidenceBadge key={label} label={label} active={active} />
+                    ))
+                  })()}
                 </div>
               </div>
 

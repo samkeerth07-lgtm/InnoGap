@@ -1,5 +1,6 @@
 import asyncio
 import base64
+from itertools import zip_longest
 import logging
 import re
 from typing import Any, Dict, List, Optional
@@ -14,8 +15,8 @@ logger = logging.getLogger("innogap.tools.github")
 
 GITHUB_API_URL = "https://api.github.com"
 MAX_RESULTS_PER_QUERY = 5
-MAX_REPOSITORIES = 10
-MAX_VIABLE_REPOSITORIES = 4
+MAX_REPOSITORIES = 12
+MAX_VIABLE_REPOSITORIES = 6
 CODE_EXTENSION_REGEX = re.compile(
     r"\.(js|jsx|ts|tsx|py|java|cpp|c|cs|go|rs|php|rb|swift|kt|scala|m|h|hpp)$",
     re.IGNORECASE,
@@ -89,10 +90,9 @@ async def _get_repository_files(
 
 async def _search_query(client: httpx.AsyncClient, query: str) -> List[Dict[str, Any]]:
     try:
+        # Omit sort='stars' so GitHub uses its default best-match relevance ranking
         params = {
             "q": query,
-            "sort": "stars",
-            "order": "desc",
             "per_page": str(MAX_RESULTS_PER_QUERY),
         }
         resp = await _safe_github_get(
@@ -167,8 +167,14 @@ async def _run_github_search(input_data: GitHubSearchInput) -> GitHubSearchOutpu
         search_results = await asyncio.gather(
             *[_search_query(client, q) for q in clean_queries]
         )
-        flat_results = [item for sublist in search_results for item in sublist]
-        deduped = remove_duplicate_repositories(flat_results)[:MAX_REPOSITORIES]
+        # Round-robin interleave across queries so top matches from all queries are inspected
+        interleaved_results = [
+            item
+            for group in zip_longest(*search_results)
+            for item in group
+            if item is not None
+        ]
+        deduped = remove_duplicate_repositories(interleaved_results)[:MAX_REPOSITORIES]
 
         # Inspect candidate repositories concurrently
         candidate_tasks = [_inspect_candidate(client, repo) for repo in deduped]
@@ -180,7 +186,7 @@ async def _run_github_search(input_data: GitHubSearchInput) -> GitHubSearchOutpu
 
 github_search_tool = AgentTool(
     name="github_search_tool",
-    description="Searches GitHub repositories by queries, fetches decoded README and git tree, enforces code existence & viable README, returning up to 4 viable repos.",
+    description="Searches GitHub repositories by relevance across queries, fetches decoded README and git tree, enforces code existence & viable README, returning up to 6 viable repos.",
     input_schema=GitHubSearchInput,
     output_schema=GitHubSearchOutput,
     func=_run_github_search,

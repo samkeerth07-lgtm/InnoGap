@@ -1,4 +1,5 @@
 import asyncio
+from itertools import zip_longest
 from typing import Any, Dict, List
 import httpx
 
@@ -48,17 +49,26 @@ async def _run_openalex_search(input_data: OpenAlexSearchInput) -> OpenAlexSearc
         search_results = await asyncio.gather(
             *[_search_openalex_query(client, q) for q in clean_queries]
         )
-        flat_results = [item for sublist in search_results for item in sublist]
-        unique_works = deduplicate_openalex_works(flat_results)
+        # Round-robin interleave so top academic hits from each query are preserved
+        interleaved_results = [
+            item
+            for group in zip_longest(*search_results)
+            for item in group
+            if item is not None
+        ]
+        unique_works = deduplicate_openalex_works(interleaved_results)
 
         candidate_works: List[OpenAlexCandidateWork] = []
         for work in unique_works:
             title = work.get("title") or "Untitled research paper"
+            abstract_text = reconstruct_abstract_text(work.get("abstract_inverted_index"))
+            if not abstract_text or len(abstract_text.strip()) < 40:
+                continue
+
             raw_doi = work.get("doi") or ""
             clean_doi = str(raw_doi).replace("https://doi.org/", "").replace("http://doi.org/", "").strip()
             source_url = f"https://doi.org/{clean_doi}" if clean_doi else (work.get("id") or "")
 
-            abstract_text = reconstruct_abstract_text(work.get("abstract_inverted_index"))
             venue_obj = work.get("host_venue") or work.get("primary_location", {}).get("source") or {}
             venue_name = venue_obj.get("display_name", "") if isinstance(venue_obj, dict) else ""
 
@@ -75,6 +85,8 @@ async def _run_openalex_search(input_data: OpenAlexSearchInput) -> OpenAlexSearc
                     raw_data=work,
                 )
             )
+            if len(candidate_works) >= 8:
+                break
 
         return OpenAlexSearchOutput(works=candidate_works)
 

@@ -20,10 +20,13 @@ class ProblemAnalyzerInput(BaseModel):
 class ProblemAnalyzerOutput(BaseModel):
     problem: str = Field(default="", description="The core problem identified")
     proposedSolution: str = Field(default="", description="Summarized proposed solution")
-    domain: str = Field(default="", description="General domain")
+    domain: str = Field(default="", description="Specific domain and target environment")
+    targetUsers: str = Field(default="", description="Primary end users or sector")
     keyConcepts: List[str] = Field(default_factory=list, description="Extracted key concepts")
     technologies: List[str] = Field(default_factory=list, description="Technologies mentioned or implied")
     actions: List[str] = Field(default_factory=list, description="Important actions e.g. detection, monitoring")
+    githubQueries: List[str] = Field(default_factory=list, description="2 to 3 domain-anchored queries for GitHub repository search")
+    academicQueries: List[str] = Field(default_factory=list, description="2 to 3 research-focused queries for OpenAlex academic search")
     searchQueries: List[str] = Field(default_factory=list, description="2 to 3 concise, keyword-focused search queries")
 
 

@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from typing import Any, Dict, List, Optional, TypedDict
+from typing import Any, Dict, List, Optional, Tuple, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
@@ -129,11 +129,25 @@ class OrchestratorAgent:
     async def _step_search_sources(self, state: OrchestratorState) -> Dict[str, Any]:
         trace = state.get("trace", [])
         analysis = state["problem_analysis"]
-        queries = analysis.searchQueries if analysis else [state["problem_statement"][:60]]
+        fallback_queries = (
+            analysis.searchQueries
+            if analysis and analysis.searchQueries
+            else [state["problem_statement"][:80]]
+        )
+        github_queries = (
+            analysis.githubQueries
+            if analysis and analysis.githubQueries
+            else fallback_queries
+        )
+        academic_queries = (
+            analysis.academicQueries
+            if analysis and analysis.academicQueries
+            else fallback_queries
+        )
 
         github_task = github_search_tool.run(
             GitHubSearchInput(
-                searchQueries=queries,
+                searchQueries=github_queries,
                 ProblemStatement=state["problem_statement"],
                 MySolution=state["my_solution"],
             ),
@@ -141,7 +155,7 @@ class OrchestratorAgent:
         )
 
         openalex_task = openalex_search_tool.run(
-            OpenAlexSearchInput(searchQueries=queries),
+            OpenAlexSearchInput(searchQueries=academic_queries),
             trace_collector=trace,
         )
 
@@ -158,11 +172,10 @@ class OrchestratorAgent:
             "trace": trace,
         }
 
-    async def _evaluate_paper(
+    async def _check_paper_relevance(
         self, work: OpenAlexCandidateWork, state: OrchestratorState
-    ) -> Optional[UnifiedSolution]:
+    ) -> Optional[Tuple[OpenAlexCandidateWork, int]]:
         trace = state.get("trace", [])
-        # 1. Relevance check
         relevance = await relevance_filter_tool.run(
             RelevanceFilterInput(
                 problemStatement=state["problem_statement"],
@@ -173,45 +186,14 @@ class OrchestratorAgent:
             ),
             trace_collector=trace,
         )
-        if not relevance.relevant or relevance.score < 50:
+        if not relevance.relevant or relevance.score < 60:
             return None
+        return (work, relevance.score)
 
-        # 2. Paper analyzer
-        paper_analysis = await paper_analyzer_tool.run(
-            PaperAnalyzerInput(
-                title=work.title,
-                abstractText=work.abstract_text,
-                publicationYear=work.publication_year,
-                venue=work.host_venue,
-                doi=work.doi,
-                type=work.type,
-            ),
-            trace_collector=trace,
-        )
-
-        # 3. Adapter
-        adapted = adapt_openalex_work(work, paper_analysis)
-
-        # 4. Similarity analyzer
-        similarity = await similarity_analyzer_tool.run(
-            SimilarityAnalyzerInput(
-                problemStatement=state["problem_statement"],
-                mySolution=state["my_solution"],
-                existingProblem=adapted.problem or adapted.description,
-                existingSolution=adapted.solution or adapted.description,
-                existingTechnologies=adapted.technologies,
-            ),
-            trace_collector=trace,
-        )
-
-        adapted.similarity = similarity
-        return adapted
-
-    async def _evaluate_repo(
+    async def _check_repo_relevance(
         self, repo: GitHubCandidateRepo, state: OrchestratorState
-    ) -> Optional[UnifiedSolution]:
+    ) -> Optional[Tuple[GitHubCandidateRepo, int]]:
         trace = state.get("trace", [])
-        # 1. Relevance check
         techs = [repo.language] if repo.language else []
         relevance = await relevance_filter_tool.run(
             RelevanceFilterInput(
@@ -224,23 +206,28 @@ class OrchestratorAgent:
             ),
             trace_collector=trace,
         )
-        if not relevance.relevant or relevance.score < 50:
+        if not relevance.relevant or relevance.score < 60:
             return None
+        return (repo, relevance.score)
 
-        # 2. Parallel Deep Analysis: Readme Analysis + Implementation Analysis
-        readme_task = readme_analyzer_tool.run(
-            ReadmeAnalyzerInput(readme=repo.readme), trace_collector=trace
-        )
-        impl_task = implementation_analyzer_tool.run(
-            ImplementationAnalyzerInput(readme=repo.readme, files=repo.files),
+    async def _deep_evaluate_paper(
+        self, work: OpenAlexCandidateWork, state: OrchestratorState, rel_score: int = 0
+    ) -> Tuple[UnifiedSolution, int]:
+        trace = state.get("trace", [])
+        paper_analysis = await paper_analyzer_tool.run(
+            PaperAnalyzerInput(
+                title=work.title,
+                abstractText=work.abstract_text,
+                publicationYear=work.publication_year,
+                venue=work.host_venue,
+                doi=work.doi,
+                type=work.type,
+            ),
             trace_collector=trace,
         )
-        readme_analysis, impl_analysis = await asyncio.gather(readme_task, impl_task)
 
-        # 3. Adapter
-        adapted = adapt_github_repository(repo, readme_analysis, impl_analysis)
+        adapted = adapt_openalex_work(work, paper_analysis)
 
-        # 4. Similarity analyzer
         similarity = await similarity_analyzer_tool.run(
             SimilarityAnalyzerInput(
                 problemStatement=state["problem_statement"],
@@ -253,34 +240,141 @@ class OrchestratorAgent:
         )
 
         adapted.similarity = similarity
-        return adapted
+        return adapted, rel_score
+
+    async def _deep_evaluate_repo(
+        self, repo: GitHubCandidateRepo, state: OrchestratorState, rel_score: int = 0
+    ) -> Tuple[UnifiedSolution, int]:
+        trace = state.get("trace", [])
+        readme_task = readme_analyzer_tool.run(
+            ReadmeAnalyzerInput(readme=repo.readme), trace_collector=trace
+        )
+        impl_task = implementation_analyzer_tool.run(
+            ImplementationAnalyzerInput(readme=repo.readme, files=repo.files),
+            trace_collector=trace,
+        )
+        readme_analysis, impl_analysis = await asyncio.gather(readme_task, impl_task)
+
+        adapted = adapt_github_repository(repo, readme_analysis, impl_analysis)
+
+        similarity = await similarity_analyzer_tool.run(
+            SimilarityAnalyzerInput(
+                problemStatement=state["problem_statement"],
+                mySolution=state["my_solution"],
+                existingProblem=adapted.problem or adapted.description,
+                existingSolution=adapted.solution or adapted.description,
+                existingTechnologies=adapted.technologies,
+            ),
+            trace_collector=trace,
+        )
+
+        adapted.similarity = similarity
+        return adapted, rel_score
+
+    async def _evaluate_paper(
+        self, work: OpenAlexCandidateWork, state: OrchestratorState
+    ) -> Optional[UnifiedSolution]:
+        checked = await self._check_paper_relevance(work, state)
+        if not checked:
+            return None
+        sol, _ = await self._deep_evaluate_paper(work, state, checked[1])
+        return sol
+
+    async def _evaluate_repo(
+        self, repo: GitHubCandidateRepo, state: OrchestratorState
+    ) -> Optional[UnifiedSolution]:
+        checked = await self._check_repo_relevance(repo, state)
+        if not checked:
+            return None
+        sol, _ = await self._deep_evaluate_repo(repo, state, checked[1])
+        return sol
 
     async def _step_evaluate_candidates(self, state: OrchestratorState) -> Dict[str, Any]:
-        tasks = []
-        # Limit candidate evaluations to top 2 repos and top 2 papers to avoid timeouts
-        repos = state.get("github_repos", [])[:2]
-        works = state.get("openalex_works", [])[:2]
+        # Stage A: Fast domain-relevance filtering across a wider pool (up to 6 repos + 6 papers)
+        repos = state.get("github_repos", [])[:6]
+        works = state.get("openalex_works", [])[:6]
 
-        for repo in repos:
-            tasks.append(self._evaluate_repo(repo, state))
-        for work in works:
-            tasks.append(self._evaluate_paper(work, state))
+        repo_checks = await asyncio.gather(
+            *[self._check_repo_relevance(r, state) for r in repos],
+            return_exceptions=True,
+        )
+        work_checks = await asyncio.gather(
+            *[self._check_paper_relevance(w, state) for w in works],
+            return_exceptions=True,
+        )
 
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-        valid_solutions: List[UnifiedSolution] = [
-            sol for sol in results if isinstance(sol, UnifiedSolution)
+        passing_repos = sorted(
+            [item for item in repo_checks if isinstance(item, tuple)],
+            key=lambda x: x[1],
+            reverse=True,
+        )
+        passing_works = sorted(
+            [item for item in work_checks if isinstance(item, tuple)],
+            key=lambda x: x[1],
+            reverse=True,
+        )
+
+        # Pick top 2 repos and top 2 papers (backfilling up to 4 total if one side has fewer)
+        selected_repos = passing_repos[:2]
+        selected_works = passing_works[:2]
+        remaining_slots = 4 - (len(selected_repos) + len(selected_works))
+        if remaining_slots > 0:
+            if len(passing_repos) > 2:
+                extra_r = passing_repos[2 : 2 + remaining_slots]
+                selected_repos.extend(extra_r)
+                remaining_slots -= len(extra_r)
+            if remaining_slots > 0 and len(passing_works) > 2:
+                selected_works.extend(passing_works[2 : 2 + remaining_slots])
+
+        # Stage B: Deep analysis only on verified relevant top candidates
+        deep_tasks = [
+            self._deep_evaluate_repo(repo, state, score) for repo, score in selected_repos
+        ] + [
+            self._deep_evaluate_paper(work, state, score) for work, score in selected_works
+        ]
+
+        if not deep_tasks:
+            return {"evaluated_solutions": []}
+
+        deep_results = await asyncio.gather(*deep_tasks, return_exceptions=True)
+        valid_pairs = [
+            pair for pair in deep_results if isinstance(pair, tuple) and isinstance(pair[0], UnifiedSolution)
         ]
 
         # Deduplicate solutions by sourceUrl or id
         seen = set()
-        deduped: List[UnifiedSolution] = []
-        for s in valid_solutions:
-            key = s.sourceUrl or s.id
+        deduped_pairs: List[Tuple[UnifiedSolution, int]] = []
+        for sol, rel_score in valid_pairs:
+            key = sol.sourceUrl or sol.id
             if key not in seen:
                 seen.add(key)
-                deduped.append(s)
+                deduped_pairs.append((sol, rel_score))
 
-        return {"evaluated_solutions": deduped}
+        # Rank by Similarity level (High > Medium > Low) then Relevance Score descending
+        sim_rank_map = {"High": 3, "Medium": 2, "Low": 1}
+        deduped_pairs.sort(
+            key=lambda item: (
+                sim_rank_map.get(
+                    item[0].similarity.similarity.capitalize() if item[0].similarity and item[0].similarity.similarity else "",
+                    0,
+                ),
+                item[1],
+            ),
+            reverse=True,
+        )
+
+        ranked_solutions = [sol for sol, _ in deduped_pairs]
+
+        # Drop weak Low-similarity outliers if >= 2 stronger Medium/High matches exist
+        strong_solutions = [
+            s
+            for s in ranked_solutions
+            if s.similarity and s.similarity.similarity.capitalize() in ("High", "Medium")
+        ]
+        if len(strong_solutions) >= 2:
+            ranked_solutions = strong_solutions
+
+        return {"evaluated_solutions": ranked_solutions}
 
     async def _step_synthesize(self, state: OrchestratorState) -> Dict[str, Any]:
         trace = state.get("trace", [])

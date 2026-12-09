@@ -11,12 +11,9 @@ def get_similarity_analyzer_prompt(
     tech_str = ", ".join(existing_technologies) if existing_technologies else "None"
     return f"""You are analyzing an innovation idea for InnoGap.
 
-Your task is to compare the user's idea with an existing project.
+Your task is to accurately calibrate how similar an existing project/paper is to the user's idea.
 
 Do NOT decide legal ownership or patent novelty.
-
-Focus only on whether the existing project appears to solve
-the same or a related problem.
 
 USER PROBLEM:
 {problem_statement}
@@ -44,25 +41,17 @@ Use exactly this structure:
   "differences": []
 }}
 
-Rules:
+Calibration Rules:
 
-1. similarity must be one of:
-   "High"
-   "Medium"
-   "Low"
-
-2. "reason" should briefly explain why the similarity
-   level was assigned.
-
-3. "overlap" should contain important concepts or
-   capabilities shared by both solutions.
-
-4. "differences" should contain important differences
-   between the user's proposed solution and the existing project.
-
-5. Do not claim that either idea is original.
-
-6. Do not invent information.
-
-7. Keep the response concise.
+1. "similarity" MUST be one of: "High", "Medium", "Low".
+2. Strictly apply these thresholds:
+   - "High": The existing project solves the SAME core problem for the SAME target user/domain AND implements most of the core proposed features/workflow. Do NOT assign "High" if the target domain, end users, or key operational workflow (e.g., domain-specific business approvals/reporting vs generic RPA/testing) differs significantly.
+   - "Medium": The existing project shares the core technical mechanism (e.g., natural language to multi-step workflow execution) in an adjacent/general domain OR solves part of the problem in the same domain while missing major capabilities proposed by the user.
+   - "Low": Only conceptual, architectural, or technology-stack overlap exists, OR the existing project targets a completely different vertical/user group.
+3. "reason" should clearly explain BOTH the shared mechanism and why the domain/feature alignment earned that exact rating.
+4. "overlap" should list 2 to 4 concrete shared concepts or capabilities.
+5. "differences" should list 2 to 4 meaningful differences in domain, target users, features, or architecture.
+6. Do not claim that either idea is original.
+7. Do not invent information.
+8. Keep the response concise.
 """
