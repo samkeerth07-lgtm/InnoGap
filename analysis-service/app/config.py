@@ -41,6 +41,11 @@ class Settings:
     GITHUB_TOKEN: str = os.getenv("GITHUB_TOKEN", "")
     OPENALEX_API_KEY: str = os.getenv("OPENALEX_API_KEY", "")
 
+    # Optional Redis Caching
+    REDIS_URL: str = os.getenv("REDIS_URL", "")
+    REDIS_CACHE_TTL_SECONDS: int = int(os.getenv("REDIS_CACHE_TTL_SECONDS", "21600"))
+    REDIS_ANALYSIS_TTL_SECONDS: int = int(os.getenv("REDIS_ANALYSIS_TTL_SECONDS", "86400"))
+
     # CORS Configuration
     ALLOWED_ORIGINS: List[str] = [
         origin.strip()

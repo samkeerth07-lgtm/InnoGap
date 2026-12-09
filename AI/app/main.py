@@ -10,6 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.routes import router as api_router
 from app.config import settings
 from app.schemas.errors import ErrorResponse
+from app.utils.cache import redis_cache
 
 # Configure structured logging
 logging.basicConfig(
@@ -21,14 +22,17 @@ logger = logging.getLogger("innogap.service")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    redis_ok = await redis_cache.ping()
     logger.info(
-        "InnoGap Analysis Service starting up on %s:%s (env=%s, model=%s)",
+        "InnoGap Analysis Service starting up on %s:%s (env=%s, model=%s, redis=%s)",
         settings.HOST,
         settings.PORT,
         settings.ENVIRONMENT,
         settings.OPENROUTER_MODEL,
+        "connected" if redis_ok else ("disabled" if not redis_cache.is_configured() else "unreachable"),
     )
     yield
+    await redis_cache.close()
     logger.info("InnoGap Analysis Service shutting down")
 
 

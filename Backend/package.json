@@ -12,6 +12,8 @@
   "dependencies": {
     "dotenv": "^18.0.1",
     "express": "^5.2.1",
-    "openai": "^6.49.0"
+    "mongoose": "^9.13.3",
+    "openai": "^6.49.0",
+    "redis": "^6.4.0"
   }
 }

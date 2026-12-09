@@ -3,12 +3,14 @@ from itertools import zip_longest
 from typing import Any, Dict, List
 import httpx
 
+from app.config import settings
 from app.schemas.tools import (
     OpenAlexCandidateWork,
     OpenAlexSearchInput,
     OpenAlexSearchOutput,
 )
 from app.tools.base import AgentTool
+from app.utils.cache import redis_cache
 from app.utils.openalex_utils import (
     deduplicate_openalex_works,
     reconstruct_abstract_text,
@@ -18,6 +20,11 @@ OPENALEX_API_URL = "https://api.openalex.org/works"
 
 
 async def _search_openalex_query(client: httpx.AsyncClient, query: str) -> List[Dict[str, Any]]:
+    cache_key = redis_cache.build_key("oa:search", query.lower().strip())
+    cached = await redis_cache.get_json(cache_key)
+    if isinstance(cached, list):
+        return cached
+
     try:
         params = {
             "search": query,
@@ -28,7 +35,10 @@ async def _search_openalex_query(client: httpx.AsyncClient, query: str) -> List[
             return []
         data = resp.json()
         results = data.get("results", [])
-        return results if isinstance(results, list) else []
+        clean = results if isinstance(results, list) else []
+        if clean:
+            await redis_cache.set_json(cache_key, clean, ttl_seconds=settings.REDIS_CACHE_TTL_SECONDS)
+        return clean
     except Exception:
         return []
 

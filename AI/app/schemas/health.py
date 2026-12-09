@@ -11,3 +11,4 @@ class HealthResponse(BaseModel):
         description="Current UTC timestamp in ISO-8601 format",
     )
     environment: str = Field(default="development", description="Runtime environment")
+    cache: str = Field(default="disabled", description="Redis cache connection state")

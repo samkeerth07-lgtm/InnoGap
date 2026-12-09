@@ -42,6 +42,7 @@ function formatToday() {
 
 export default function App() {
   const [page, setPage] = useState('dashboard')
+  const [dbConnected, setDbConnected] = useState(false)
   const [analyses, setAnalyses] = useState(() => {
     try {
       const stored = localStorage.getItem('innogap_analyses')
@@ -63,17 +64,51 @@ export default function App() {
     return []
   })
 
+  // Load persisted analyses & saved ideas from MongoDB (via Express) on mount
   useEffect(() => {
+    let cancelled = false
+
+    const syncFromDatabase = async () => {
+      try {
+        const [analysesRes, savedRes] = await Promise.all([
+          fetch('http://localhost:5000/api/analyses'),
+          fetch('http://localhost:5000/api/saved-ideas'),
+        ])
+
+        if (!analysesRes.ok || !savedRes.ok) return
+
+        const analysesPayload = await analysesRes.json()
+        const savedPayload = await savedRes.json()
+
+        if (!cancelled && analysesPayload.connected) {
+          setDbConnected(true)
+          setAnalyses(Array.isArray(analysesPayload.items) ? analysesPayload.items : [])
+          setSavedIdeas(Array.isArray(savedPayload.items) ? savedPayload.items : [])
+        }
+      } catch (err) {
+        // Backend offline or MongoDB not connected yet; keep localStorage fallback silently
+      }
+    }
+
+    syncFromDatabase()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (dbConnected) return
     try {
       localStorage.setItem('innogap_analyses', JSON.stringify(analyses))
     } catch (_) {}
-  }, [analyses])
+  }, [analyses, dbConnected])
 
   useEffect(() => {
+    if (dbConnected) return
     try {
       localStorage.setItem('innogap_saved_ideas', JSON.stringify(savedIdeas))
     } catch (_) {}
-  }, [savedIdeas])
+  }, [savedIdeas, dbConnected])
   const [activeResult, setActiveResult] = useState(mockAnalysisResult)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [analysisError, setAnalysisError] = useState(null)
@@ -197,7 +232,8 @@ export default function App() {
       const result = await response.json()
 
       const newEntry = {
-        id: `local-${Date.now()}`,
+        id: result._id || `local-${Date.now()}`,
+        _id: result._id || undefined,
 
         title: truncate(problem),
 
@@ -246,19 +282,21 @@ export default function App() {
   // -----------------------------------
   // Save current report
   // -----------------------------------
-  const handleSaveReport = () => {
+  const handleSaveReport = async () => {
     const alreadySaved =
       savedIdeas.some(
         (item) =>
-          item.title === activeResult.title
+          item.title === activeResult.title ||
+          (activeResult._id && item._id === activeResult._id)
       )
 
     if (alreadySaved) {
       return
     }
 
-    const newSavedIdea = {
-      id: `saved-${Date.now()}`,
+    const fallbackItem = {
+      id: activeResult._id || `saved-${Date.now()}`,
+      _id: activeResult._id || undefined,
 
       title: activeResult.title,
 
@@ -276,10 +314,42 @@ export default function App() {
       resultData: activeResult,
     }
 
+    // Optimistic UI update
     setSavedIdeas((prev) => [
-      newSavedIdea,
+      fallbackItem,
       ...prev,
     ])
+
+    if (dbConnected) {
+      try {
+        const response = await fetch('http://localhost:5000/api/saved-ideas', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            analysisId: activeResult._id,
+            title: activeResult.title,
+            problemStatement: activeResult.title,
+            mySolution: activeResult.proposed,
+            resultData: activeResult,
+          }),
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          if (data?.item) {
+            setSavedIdeas((prev) =>
+              prev.map((item) =>
+                item.id === fallbackItem.id ? data.item : item
+              )
+            )
+          }
+        }
+      } catch (err) {
+        console.error('Failed to persist saved idea to MongoDB:', err)
+      }
+    }
   }
 
 
@@ -289,7 +359,8 @@ export default function App() {
   const isActiveResultSaved =
     savedIdeas.some(
       (item) =>
-        item.title === activeResult.title
+        item.title === activeResult.title ||
+        (activeResult._id && item._id === activeResult._id)
     )
 
 

@@ -9,6 +9,7 @@ import httpx
 from app.config import settings
 from app.schemas.tools import GitHubCandidateRepo, GitHubSearchInput, GitHubSearchOutput
 from app.tools.base import AgentTool
+from app.utils.cache import redis_cache
 from app.utils.deduplicate import remove_duplicate_repositories
 
 logger = logging.getLogger("innogap.tools.github")
@@ -89,6 +90,11 @@ async def _get_repository_files(
 
 
 async def _search_query(client: httpx.AsyncClient, query: str) -> List[Dict[str, Any]]:
+    cache_key = redis_cache.build_key("gh:search", query.lower().strip())
+    cached = await redis_cache.get_json(cache_key)
+    if isinstance(cached, list):
+        return cached
+
     try:
         # Omit sort='stars' so GitHub uses its default best-match relevance ranking
         params = {
@@ -106,7 +112,10 @@ async def _search_query(client: httpx.AsyncClient, query: str) -> List[Dict[str,
             )
             return []
         data = resp.json()
-        return data.get("items", []) or []
+        items = data.get("items", []) or []
+        if items:
+            await redis_cache.set_json(cache_key, items, ttl_seconds=settings.REDIS_CACHE_TTL_SECONDS)
+        return items
     except Exception as e:
         logger.warning(f"[GitHub Search Tool] Search query '{query}' failed: {e}")
         return []
@@ -118,6 +127,14 @@ async def _inspect_candidate(
     full_name = repo_item.get("full_name") or repo_item.get("name")
     if not full_name:
         return None
+
+    repo_cache_key = redis_cache.build_key("gh:repo", full_name.lower())
+    cached_repo = await redis_cache.get_json(repo_cache_key)
+    if isinstance(cached_repo, dict):
+        try:
+            return GitHubCandidateRepo.model_validate(cached_repo)
+        except Exception:
+            pass
 
     readme, files = await asyncio.gather(
         _get_repository_readme(client, full_name),
@@ -140,7 +157,7 @@ async def _inspect_candidate(
     if not (has_code_file or has_language_code):
         return None
 
-    return GitHubCandidateRepo(
+    candidate = GitHubCandidateRepo(
         id=repo_item.get("id", 0),
         name=repo_item.get("name", ""),
         full_name=full_name,
@@ -153,6 +170,10 @@ async def _inspect_candidate(
         files=files,
         raw_data=repo_item,
     )
+    await redis_cache.set_json(
+        repo_cache_key, candidate.model_dump(), ttl_seconds=settings.REDIS_CACHE_TTL_SECONDS
+    )
+    return candidate
 
 
 async def _run_github_search(input_data: GitHubSearchInput) -> GitHubSearchOutput:

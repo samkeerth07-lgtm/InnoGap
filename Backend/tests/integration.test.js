@@ -218,4 +218,32 @@ describe("InnoGap Backend Integration Tests", () => {
 
     await new Promise((resolve) => testServer.close(resolve));
   });
+
+  test("GET /api/analyses and GET /api/saved-ideas handle disconnected DB gracefully", async () => {
+    const res1 = await fetch(`http://127.0.0.1:${backendPort}/api/analyses`);
+    assert.strictEqual(res1.status, 200);
+    const data1 = await res1.json();
+    assert.strictEqual(data1.connected, false);
+    assert.deepStrictEqual(data1.items, []);
+
+    const res2 = await fetch(`http://127.0.0.1:${backendPort}/api/saved-ideas`);
+    assert.strictEqual(res2.status, 200);
+    const data2 = await res2.json();
+    assert.strictEqual(data2.connected, false);
+    assert.deepStrictEqual(data2.items, []);
+  });
+
+  test("POST /api/saved-ideas returns 503 when MongoDB is not connected", async () => {
+    const res = await fetch(`http://127.0.0.1:${backendPort}/api/saved-ideas`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Test idea",
+        resultData: { overallResult: "No Similar Solution" },
+      }),
+    });
+    assert.strictEqual(res.status, 503);
+    const data = await res.json();
+    assert.strictEqual(data.error, "Database unavailable");
+  });
 });
