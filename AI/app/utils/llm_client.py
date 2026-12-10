@@ -51,8 +51,15 @@ class LLMClient:
         self.client = AsyncOpenAI(
             api_key=api_key,
             base_url=settings.OPENROUTER_BASE_URL,
+            timeout=60.0,
+            max_retries=0,
         )
         self.model = settings.OPENROUTER_MODEL
+        is_custom_qwen = (
+            self.model.lower().startswith("qwen")
+            and "openrouter.ai" not in settings.OPENROUTER_BASE_URL.lower()
+        )
+        self.reasoning_effort = "none" if is_custom_qwen else None
 
     async def call_json(
         self,
@@ -60,7 +67,7 @@ class LLMClient:
         output_schema: Type[T],
         temperature: float = 0.1,
         system_prompt: Optional[str] = None,
-        max_retries: int = 2,
+        max_retries: int = 1,
     ) -> T:
         """
         Executes an LLM chat completion expecting JSON matching output_schema.
@@ -75,11 +82,15 @@ class LLMClient:
 
         for attempt in range(max_retries + 1):
             try:
-                response = await self.client.chat.completions.create(
-                    model=self.model,
-                    messages=messages,
-                    temperature=temperature,
-                )
+                kwargs = {
+                    "model": self.model,
+                    "messages": messages,
+                    "temperature": temperature,
+                }
+                if self.reasoning_effort:
+                    kwargs["reasoning_effort"] = self.reasoning_effort
+
+                response = await self.client.chat.completions.create(**kwargs)
 
                 content = response.choices[0].message.content or ""
                 parsed_json = clean_and_extract_json(content)

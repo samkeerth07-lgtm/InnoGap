@@ -15,8 +15,19 @@ logger = logging.getLogger("innogap.tools.github")
 
 GITHUB_API_URL = "https://api.github.com"
 MAX_RESULTS_PER_QUERY = 5
-MAX_REPOSITORIES = 12
-MAX_VIABLE_REPOSITORIES = 6
+MAX_REPOSITORIES = 14
+MAX_VIABLE_REPOSITORIES = 8
+GENERIC_QUERY_MODIFIERS = {
+    "automation",
+    "workflow",
+    "engine",
+    "system",
+    "platform",
+    "tool",
+    "app",
+    "solution",
+    "assistant",
+}
 CODE_EXTENSION_REGEX = re.compile(
     r"\.(js|jsx|ts|tsx|py|java|cpp|c|cs|go|rs|php|rb|swift|kt|scala|m|h|hpp)$",
     re.IGNORECASE,
@@ -88,6 +99,20 @@ async def _get_repository_files(
         return []
 
 
+def _compact_core_query(query: str, max_terms: int = 3) -> str:
+    """Shorten overly strict multi-word queries by dropping trailing generic modifiers."""
+    words = [w for w in query.split() if w.strip()]
+    if len(words) <= max_terms:
+        return ""
+    core = [w for w in words if w.lower() not in GENERIC_QUERY_MODIFIERS]
+    if len(core) < 2:
+        core = words[:max_terms]
+    else:
+        core = core[:max_terms]
+    compacted = " ".join(core)
+    return compacted if compacted.lower() != query.lower() else " ".join(words[:max_terms])
+
+
 async def _search_query(client: httpx.AsyncClient, query: str) -> List[Dict[str, Any]]:
     try:
         # Omit sort='stars' so GitHub uses its default best-match relevance ranking
@@ -98,15 +123,32 @@ async def _search_query(client: httpx.AsyncClient, query: str) -> List[Dict[str,
         resp = await _safe_github_get(
             client, f"{GITHUB_API_URL}/search/repositories", params=params, timeout=10.0
         )
-        if resp is None:
-            return []
-        if resp.status_code != 200:
+        items: List[Dict[str, Any]] = []
+        if resp is not None and resp.status_code == 200:
+            items = resp.json().get("items", []) or []
+        elif resp is not None:
             logger.warning(
                 f"[GitHub Search Tool] Query '{query}' returned status {resp.status_code}: {resp.text[:150]}"
             )
-            return []
-        data = resp.json()
-        return data.get("items", []) or []
+
+        # Relax overly narrow 4+ word AND-queries if GitHub returns fewer than 2 candidates
+        if len(items) < 2:
+            compact = _compact_core_query(query, max_terms=3)
+            if compact:
+                retry_resp = await _safe_github_get(
+                    client,
+                    f"{GITHUB_API_URL}/search/repositories",
+                    params={"q": compact, "per_page": str(MAX_RESULTS_PER_QUERY)},
+                    timeout=10.0,
+                )
+                if retry_resp is not None and retry_resp.status_code == 200:
+                    retry_items = retry_resp.json().get("items", []) or []
+                    seen_ids = {item.get("id") for item in items if item.get("id") is not None}
+                    for item in retry_items:
+                        if item.get("id") not in seen_ids:
+                            items.append(item)
+
+        return items
     except Exception as e:
         logger.warning(f"[GitHub Search Tool] Search query '{query}' failed: {e}")
         return []

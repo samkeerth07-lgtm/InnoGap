@@ -3,7 +3,7 @@ def get_problem_analyzer_prompt(problem_statement: str, my_solution: str) -> str
 
 Your job is NOT to decide whether the idea is original or legally novel.
 
-Your job is to distill the core problem, target users, and proposed mechanism — even if the user pasted a long or detailed specification — and create domain-anchored search queries that find truly comparable software repositories and academic papers.
+Your job is to distill the core REAL-WORLD PROBLEM, target users, and proposed solution — even if the user pasted a long or detailed specification — and create search queries anchored strictly in THAT SPECIFIC PROBLEM SPACE (not generic technical wrappers).
 
 Problem Statement:
 {problem_statement}
@@ -38,17 +38,19 @@ Use exactly this structure:
 
 Rules:
 
-1. Identify the actual core problem being solved (distill long PRDs into clear problem intent).
+1. Identify the actual core problem being solved (distill long PRDs into the specific real-world pain point, NOT just "building an AI assistant").
 2. Summarize the proposed solution and primary mechanism.
-3. Identify the specific domain (e.g., "Small Business Operations & Bookkeeping Automation", not just "AI" or "Software").
-4. Identify the primary target users or environment (e.g., "small business owners and freelancers", "clinicians", "Android QA engineers").
-5. Extract important domain and technical concepts.
+3. Identify the specific domain (e.g., "Small Business Operations & Payment/Record Management", not just "AI" or "Workflow Automation").
+4. Identify the primary target users or environment (e.g., "small business owners and freelancers", "clinicians", "civil engineers").
+5. Extract important domain and problem concepts.
 6. Identify technologies explicitly mentioned or strongly implied.
-7. Identify concrete actions such as invoice tracking, approval workflow, detection, scheduling, etc.
-8. Generate 2 to 3 `githubQueries` optimized for GitHub repository search:
-   - Each query MUST anchor the **mechanism + domain/user context** in 2 to 4 impactful terms so generic tools from unrelated domains (like Android testing or game bots) are avoided.
-   - Example: for small-business workflow automation with approvals, prefer queries like `"business workflow automation agent"`, `"small business invoice assistant"`, `"llm task approval workflow"` rather than generic `"ai automation"` or `"workflow tool"`.
-9. Generate 2 to 3 `academicQueries` optimized for OpenAlex research literature search (2 to 5 formal/conceptual terms pairing task + domain, e.g., `"natural language workflow generation business"`, `"human in the loop task automation llm"`).
+7. Identify concrete domain actions (e.g., sales record management, pending payment tracking, invoice summarization, human approval).
+8. Generate exactly 3 `githubQueries` anchored strictly in the SPECIFIC CORE PROBLEM DOMAIN (STRICTLY 2 to 3 keywords per query — NEVER 4+ words, because GitHub Search joins every word with AND and long queries return zero results):
+   - Query 1 (Pure Core-Domain Software, NO "automation" / "workflow" / "ai" buzzwords): 2-3 words naming the target user + core problem domain so GitHub returns real-world apps already solving the pain point (e.g., `"small business accounting"`, `"small business ledger"`).
+   - Query 2 (Core Domain Task + Primary Mechanism): 2-3 words pairing the concrete domain task (never vague `"business automation"`) with the interaction/AI mechanism (e.g., `"natural language bookkeeping"`, `"voice shopkeeper ledger"`).
+   - Query 3 (Core Pain Point + Tracking/Records): 2-3 words pairing the specific domain record/payment task and target user (e.g., `"small business payment"`, `"sme accounts tracking"`).
+   - NEVER use overly generic queries like `"business automation"`, `"ai workflow automation"`, `"llm task automation"`, or `"natural language workflow"` — those retrieve unrelated dev benchmarks, MCP crypto/fitness wrappers, browser copilots, or n8n builders.
+9. Generate 2 to 3 `academicQueries` for OpenAlex targeting the SPECIFIC CORE PROBLEM + DOMAIN (2 to 5 terms, e.g., `"small business accounting automation"`, `"sme bookkeeping financial reporting"`).
 10. Set `searchQueries` to the best 3 combined queries from above.
 11. Avoid filler phrases such as "how to", "system for", "project for", "build a", or "application that".
 12. Ensure queries are meaningfully diverse rather than near-duplicates.

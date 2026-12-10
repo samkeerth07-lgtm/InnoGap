@@ -31,12 +31,12 @@ async def _run_relevance_filter(input_data: RelevanceFilterInput) -> RelevanceFi
             output_schema=RelevanceFilterOutput,
             temperature=0.1,
         )
-        # Enforce that score >= 60 is required for relevant=True
-        is_relevant = bool(result.relevant and result.score >= 60)
+        # Enforce that score >= 70 is required for relevant=True (strict problem-first match)
+        is_relevant = bool(result.relevant and result.score >= 70)
         return RelevanceFilterOutput(
             relevant=is_relevant,
             score=result.score,
-            reason=result.reason or "Evaluated based on functional and domain alignment.",
+            reason=result.reason or "Evaluated based on strict problem and domain alignment.",
         )
     except Exception as e:
         return RelevanceFilterOutput(
@@ -48,7 +48,7 @@ async def _run_relevance_filter(input_data: RelevanceFilterInput) -> RelevanceFi
 
 relevance_filter_tool = AgentTool(
     name="relevance_filter_tool",
-    description="Evaluates functional and domain relevance of a paper or repository against the user's idea; rejects domain mismatches and buzzword hits; requires score >= 60 to pass.",
+    description="Evaluates strict problem-first and domain relevance of a paper or repository against the user's idea; rejects generic mechanism/domain mismatches; requires score >= 70 to pass.",
     input_schema=RelevanceFilterInput,
     output_schema=RelevanceFilterOutput,
     func=_run_relevance_filter,

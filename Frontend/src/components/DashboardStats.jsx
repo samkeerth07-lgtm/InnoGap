@@ -18,6 +18,7 @@ export default function DashboardStats({ analyses = [], savedIdeas = [] }) {
       return (
         resultStr.includes('gap') ||
         resultStr.includes('partial') ||
+        resultStr.includes('no similar') ||
         resultStr.includes('new') ||
         (gapText && !gapText.toLowerCase().includes('no clear functional gap'))
       )
