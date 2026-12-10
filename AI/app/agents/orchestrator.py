@@ -186,7 +186,7 @@ class OrchestratorAgent:
             ),
             trace_collector=trace,
         )
-        if not relevance.relevant or relevance.score < 60:
+        if not relevance.relevant or relevance.score < 70:
             return None
         return (work, relevance.score)
 
@@ -206,7 +206,7 @@ class OrchestratorAgent:
             ),
             trace_collector=trace,
         )
-        if not relevance.relevant or relevance.score < 60:
+        if not relevance.relevant or relevance.score < 70:
             return None
         return (repo, relevance.score)
 
@@ -290,8 +290,8 @@ class OrchestratorAgent:
         return sol
 
     async def _step_evaluate_candidates(self, state: OrchestratorState) -> Dict[str, Any]:
-        # Stage A: Fast domain-relevance filtering across a wider pool (up to 6 repos + 6 papers)
-        repos = state.get("github_repos", [])[:6]
+        # Scan up to 8 GitHub repos and 6 OpenAlex papers concurrently in Stage A.
+        repos = state.get("github_repos", [])[:8]
         works = state.get("openalex_works", [])[:6]
 
         repo_checks = await asyncio.gather(
@@ -314,16 +314,15 @@ class OrchestratorAgent:
             reverse=True,
         )
 
-        # Pick top 2 repos and top 2 papers (backfilling up to 4 total if one side has fewer)
-        selected_repos = passing_repos[:2]
+        # Deep-analyze up to 3 passing repos and 2 passing papers (backfilling up to 5 total).
+        selected_repos = passing_repos[:3]
         selected_works = passing_works[:2]
-        remaining_slots = 4 - (len(selected_repos) + len(selected_works))
-        if remaining_slots > 0:
-            if len(passing_repos) > 2:
-                extra_r = passing_repos[2 : 2 + remaining_slots]
-                selected_repos.extend(extra_r)
-                remaining_slots -= len(extra_r)
-            if remaining_slots > 0 and len(passing_works) > 2:
+        if len(selected_repos) + len(selected_works) < 5:
+            remaining_slots = 5 - (len(selected_repos) + len(selected_works))
+            extra_repos = passing_repos[3 : 3 + remaining_slots]
+            selected_repos.extend(extra_repos)
+            remaining_slots -= len(extra_repos)
+            if remaining_slots > 0:
                 selected_works.extend(passing_works[2 : 2 + remaining_slots])
 
         # Stage B: Deep analysis only on verified relevant top candidates
@@ -365,16 +364,16 @@ class OrchestratorAgent:
 
         ranked_solutions = [sol for sol, _ in deduped_pairs]
 
-        # Drop weak Low-similarity outliers if >= 2 stronger Medium/High matches exist
-        strong_solutions = [
+        # Prefer High/Medium overlap; if none, retain up to 2 Stage-A-verified (>= 70) Low matches
+        problem_aligned_solutions = [
             s
             for s in ranked_solutions
             if s.similarity and s.similarity.similarity.capitalize() in ("High", "Medium")
         ]
-        if len(strong_solutions) >= 2:
-            ranked_solutions = strong_solutions
+        if not problem_aligned_solutions:
+            problem_aligned_solutions = ranked_solutions[:2]
 
-        return {"evaluated_solutions": ranked_solutions}
+        return {"evaluated_solutions": problem_aligned_solutions}
 
     async def _step_synthesize(self, state: OrchestratorState) -> Dict[str, Any]:
         trace = state.get("trace", [])

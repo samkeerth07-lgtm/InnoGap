@@ -13,7 +13,7 @@ const getFastApiBaseUrl = () => {
 };
 
 const getFastApiTimeout = () => {
-  return parseInt(process.env.FASTAPI_TIMEOUT_MS || "120000", 10);
+  return parseInt(process.env.FASTAPI_TIMEOUT_MS || "300000", 10);
 };
 
 const analyzeProblem = async (req, res) => {

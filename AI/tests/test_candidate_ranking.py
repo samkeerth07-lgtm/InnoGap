@@ -29,25 +29,25 @@ def test_validator_accepts_split_queries():
 
 
 @pytest.mark.asyncio
-async def test_relevance_filter_enforces_score_threshold_60():
+async def test_relevance_filter_enforces_score_threshold_70():
     with patch(
         "app.tools.relevance_filter_tool.llm_client.call_json",
         new_callable=AsyncMock,
     ) as mock_llm:
         mock_llm.return_value = RelevanceFilterOutput(
-            relevant=True, score=55, reason="Weak generic mechanism overlap only"
+            relevant=True, score=65, reason="Generic workflow mechanism overlap only"
         )
         res = await relevance_filter_tool.run(
             RelevanceFilterInput(
                 problemStatement="Small business payment tracking",
                 mySolution="AI business admin assistant",
-                title="artemis",
-                content="Android device testing via MCP",
+                title="browser-copilot",
+                content="Browser extension workflow automation",
                 item_type="repository",
             )
         )
         assert res.relevant is False
-        assert res.score == 55
+        assert res.score == 65
 
 
 @pytest.mark.asyncio
@@ -94,5 +94,117 @@ async def test_orchestrator_filters_before_deep_analysis_and_ranks_results():
         names = [s.name for s in result["evaluated_solutions"]]
         assert "artemis" not in names
         assert "game-bot" not in names
-        assert "biz-flow" in names
-        assert result["evaluated_solutions"][0].name == "biz-flow"
+        assert "invoice-ai" not in names
+        assert names == ["biz-flow"]
+
+
+@pytest.mark.asyncio
+async def test_orchestrator_deep_analyzes_bounded_top_matches():
+    repos = [
+        GitHubCandidateRepo(
+            id=index,
+            name=f"repo-{index}",
+            full_name=f"org/repo-{index}",
+            html_url=f"https://github.com/org/repo-{index}",
+            readme=f"Relevant project {index}",
+        )
+        for index in range(3)
+    ]
+
+    async def fake_check_repo(repo, state):
+        return repo, 90 - repo.id
+
+    async def fake_deep_repo(repo, state, rel_score=0):
+        return (
+            UnifiedSolution(
+                id=f"github-{repo.id}",
+                name=repo.name,
+                type="Open Source Project",
+                description=repo.readme,
+                sourceUrl=repo.html_url,
+                similarity=SimilarityInfo(similarity="Medium", reason="Relevant match"),
+            ),
+            rel_score,
+        )
+
+    state = {
+        "problem_statement": "Small business workflow automation",
+        "my_solution": "Approval assistant",
+        "github_repos": repos,
+        "openalex_works": [],
+        "trace": [],
+    }
+
+    with (
+        patch.object(orchestrator_agent, "_check_repo_relevance", side_effect=fake_check_repo),
+        patch.object(
+            orchestrator_agent,
+            "_deep_evaluate_repo",
+            side_effect=fake_deep_repo,
+        ) as deep_repo,
+    ):
+        result = await orchestrator_agent._step_evaluate_candidates(state)
+
+    assert deep_repo.await_count == 3
+    assert [solution.name for solution in result["evaluated_solutions"]] == [
+        "repo-0",
+        "repo-1",
+        "repo-2",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_orchestrator_retains_low_similarity_fallback_when_no_high_or_medium():
+    repos = [
+        GitHubCandidateRepo(
+            id=index,
+            name=f"repo-{index}",
+            full_name=f"org/repo-{index}",
+            html_url=f"https://github.com/org/repo-{index}",
+            readme=f"Domain-aligned project {index}",
+        )
+        for index in range(3)
+    ]
+
+    async def fake_check_repo(repo, state):
+        return repo, 85 - repo.id
+
+    async def fake_deep_repo(repo, state, rel_score=0):
+        return (
+            UnifiedSolution(
+                id=f"github-{repo.id}",
+                name=repo.name,
+                type="Open Source Project",
+                description=repo.readme,
+                sourceUrl=repo.html_url,
+                similarity=SimilarityInfo(similarity="Low", reason="Related domain match"),
+            ),
+            rel_score,
+        )
+
+    state = {
+        "problem_statement": "Small business workflow automation",
+        "my_solution": "Approval assistant",
+        "github_repos": repos,
+        "openalex_works": [],
+        "trace": [],
+    }
+
+    with (
+        patch.object(orchestrator_agent, "_check_repo_relevance", side_effect=fake_check_repo),
+        patch.object(orchestrator_agent, "_deep_evaluate_repo", side_effect=fake_deep_repo),
+    ):
+        result = await orchestrator_agent._step_evaluate_candidates(state)
+
+    assert [solution.name for solution in result["evaluated_solutions"]] == [
+        "repo-0",
+        "repo-1",
+    ]
+
+
+def test_compact_core_query_shortens_verbose_queries():
+    from app.tools.github_search_tool import _compact_core_query
+
+    assert _compact_core_query("small business accounting") == ""
+    assert _compact_core_query("pending payment tracking workflow engine") == "pending payment tracking"
+    assert _compact_core_query("small business sales payment automation") == "small business sales"
