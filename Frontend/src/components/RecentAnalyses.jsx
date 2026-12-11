@@ -12,7 +12,7 @@ import VerdictBadge from './VerdictBadge'
 function getIcon(title = '') {
   const value = title.toLowerCase()
 
-  if (value.includes('waste') || value.includes('farm')) {
+  if (value.includes('waste') || value.includes('farm') || value.includes('solar')) {
     return Leaf
   }
 
@@ -24,7 +24,7 @@ function getIcon(title = '') {
     return Car
   }
 
-  if (value.includes('mental') || value.includes('health')) {
+  if (value.includes('mental') || value.includes('health') || value.includes('ai')) {
     return Brain
   }
 
@@ -37,22 +37,16 @@ export default function RecentAnalyses({
   onViewAll,
 }) {
   return (
-    <section className="overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--card-shadow)]">
-      <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-5 sm:px-6">
+    <section className="overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4 sm:px-6 sm:py-5">
         <div>
-          <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--muted)]" />
-            Workspace
-          </p>
-
-          <h2 className="mt-1 text-lg font-semibold text-[var(--ink)]">
-            Recent Analyses
+          <h2 className="text-base font-semibold text-[var(--ink)]">
+            Recent analyses
           </h2>
-
-          <p className="mt-1 text-xs text-[var(--text)]">
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
             {analyses.length > 0
               ? `${analyses.length} ${analyses.length === 1 ? 'analysis' : 'analyses'} recorded in your workspace`
-              : 'Your latest innovation analysis results.'}
+              : 'Your latest innovation analysis results will appear here.'}
           </p>
         </div>
 
@@ -60,15 +54,15 @@ export default function RecentAnalyses({
           <button
             type="button"
             onClick={onViewAll}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink)] transition hover:text-[var(--muted)]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink)] transition hover:bg-[var(--muted-bg)]"
           >
-            View all ({analyses.length})
-            <ArrowRight className="h-3.5 w-3.5" />
+            <span>View all ({analyses.length})</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[var(--muted)]" />
           </button>
         )}
       </div>
 
-      <div className="divide-y divide-[var(--border)] p-3 sm:p-4">
+      <div className="space-y-2 p-3 sm:p-4">
         {analyses.length > 0 ? (
           analyses.slice(0, 5).map((analysis, index) => {
             const Icon = getIcon(analysis.title)
@@ -79,34 +73,40 @@ export default function RecentAnalyses({
                 key={analysis.id}
                 type="button"
                 onClick={() => onSelect?.(analysis)}
-                className={`group flex w-full items-center gap-3 rounded-[18px] px-3 py-3.5 text-left transition sm:gap-4 sm:px-4 ${
+                className={`group flex w-full items-center gap-3 rounded-[18px] border px-3.5 py-3.5 text-left transition duration-200 sm:gap-4 sm:px-4 ${
                   index === 0
-                    ? 'bg-[var(--accent-tint)] hover:bg-[var(--accent-tint)]'
-                    : 'hover:bg-[var(--surface)]'
+                    ? 'border-[var(--border)] bg-gradient-to-r from-[var(--pastel-blue)]/55 via-[var(--surface)] to-[var(--surface)] hover:border-[var(--ink)]/20'
+                    : 'border-transparent bg-[var(--surface)] hover:border-[var(--border)] hover:bg-[var(--muted-bg)]'
                 }`}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--icon-tile)] text-[var(--ink)]">
-                  <Icon className="h-4.5 w-4.5" />
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                    index === 0
+                      ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm ring-1 ring-[var(--border)]'
+                      : 'bg-[var(--muted-bg)] text-[var(--ink)]'
+                  }`}
+                >
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
                 </span>
 
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-[var(--ink)] group-hover:text-[var(--text)]">
+                  <span className="block truncate text-sm font-medium text-[var(--ink)]">
                     {analysis.title}
                   </span>
 
-                  <span className="mt-1 block truncate text-xs text-[var(--text)]">
+                  <span className="mt-0.5 block truncate text-xs text-[var(--muted)]">
                     {analysis.description ||
                       analysis.resultData?.summary ||
-                      'Innovation analysis result'}
+                      'Click to inspect prior-art comparison and gap summary'}
                   </span>
                 </span>
 
                 <VerdictBadge
                   value={verdict}
-                  className="hidden shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold sm:inline-flex"
+                  className="hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium sm:inline-flex"
                 />
 
-                <span className="hidden items-center gap-1 text-[11px] text-[var(--muted)] lg:flex">
+                <span className="hidden items-center gap-1 text-xs text-[var(--muted)] lg:flex">
                   <Clock3 className="h-3.5 w-3.5" />
                   {analysis.date || analysis.time || 'Recent'}
                 </span>
@@ -117,14 +117,16 @@ export default function RecentAnalyses({
           })
         ) : (
           <div className="px-5 py-12 text-center">
-            <FileText className="mx-auto h-8 w-8 text-[var(--muted)]" />
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--muted-bg)] text-[var(--muted)]">
+              <FileText className="h-5 w-5" />
+            </span>
 
             <p className="mt-3 text-sm font-medium text-[var(--ink)]">
               No analyses yet
             </p>
 
-            <p className="mt-1 text-xs text-[var(--text)]">
-              Start your first analysis to see results here.
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              Start your first analysis to compare against GitHub and OpenAlex.
             </p>
           </div>
         )}

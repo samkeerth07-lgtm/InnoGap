@@ -12,31 +12,27 @@ import {
 const STAGES = [
   {
     id: 1,
-    title: 'Deconstructing Hypothesis',
-    desc: 'Extracting domain entities, technical keywords, and search queries...',
+    title: 'Deconstructing hypothesis',
+    desc: 'Extracting core domain concepts, target users, and problem-anchored search queries...',
     icon: Brain,
-    durationMs: 8000,
   },
   {
     id: 2,
-    title: 'Scanning Global Prior Art',
-    desc: 'Querying GitHub repositories & OpenAlex academic paper indices...',
+    title: 'Scanning GitHub & OpenAlex',
+    desc: 'Retrieving open-source implementations and peer-reviewed academic literature...',
     icon: Search,
-    durationMs: 14000,
   },
   {
     id: 3,
-    title: 'Semantic Relevance Gate',
-    desc: 'Evaluating functional problem alignment and filtering buzzwords...',
+    title: 'Problem-first relevance gate',
+    desc: 'Filtering out generic buzzwords and ranking real domain alignment...',
     icon: Scale,
-    durationMs: 10000,
   },
   {
     id: 4,
-    title: 'Synthesizing Innovation Gap',
-    desc: 'Cross-analyzing implementations and compiling executive verdict...',
+    title: 'Synthesizing innovation gap',
+    desc: 'Comparing capabilities and compiling your executive verdict report...',
     icon: Sparkles,
-    durationMs: 8000,
   },
 ]
 
@@ -44,7 +40,6 @@ export default function MissionControlStepper({ problem = '', solution = '' }) {
   const [currentStageIndex, setCurrentStageIndex] = useState(0)
   const [secondsElapsed, setSecondsElapsed] = useState(0)
 
-  // Timer
   useEffect(() => {
     const timer = setInterval(() => {
       setSecondsElapsed((prev) => prev + 1)
@@ -52,7 +47,6 @@ export default function MissionControlStepper({ problem = '', solution = '' }) {
     return () => clearInterval(timer)
   }, [])
 
-  // Simulate realistic stage progression while analysis is in flight
   useEffect(() => {
     if (secondsElapsed > 26) setCurrentStageIndex(3)
     else if (secondsElapsed > 18) setCurrentStageIndex(2)
@@ -60,53 +54,54 @@ export default function MissionControlStepper({ problem = '', solution = '' }) {
     else setCurrentStageIndex(0)
   }, [secondsElapsed])
 
-  const progressPercent = Math.min(95, Math.floor((secondsElapsed / 35) * 100))
+  const progressPercent = Math.min(95, Math.floor((secondsElapsed / 45) * 100))
 
   return (
-    <div className="mx-auto max-w-3xl pb-10">
-      {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="flex h-3 w-3 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-75" />
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-[var(--accent)]" />
+    <div className="mx-auto max-w-3xl pb-12 pt-2">
+      {/* Header Row */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 shadow-[var(--card-shadow)]">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--success)]" />
           </span>
-          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">
-            Mission Control • Agentic AI Pipeline
+          <span className="text-xs font-medium text-[var(--ink)]">
+            Agentic AI pipeline running
           </span>
         </div>
 
-        <div className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-mono font-bold text-[var(--ink)] shadow-sm">
-          Elapsed: {String(Math.floor(secondsElapsed / 60)).padStart(2, '0')}:{String(secondsElapsed % 60).padStart(2, '0')}s
+        <div className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--ink)] shadow-[var(--card-shadow)]">
+          {String(Math.floor(secondsElapsed / 60)).padStart(2, '0')}:
+          {String(secondsElapsed % 60).padStart(2, '0')} elapsed
         </div>
       </div>
 
-      {/* Main Terminal Card */}
-      <div className="overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
-        {/* Terminal Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--ink)] px-6 py-4 text-[var(--surface)]">
-          <div className="flex items-center gap-2">
+      {/* Main Stepper Card */}
+      <div className="overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
+        {/* Top Dark Header Bar */}
+        <div className="flex items-center justify-between bg-[var(--btn-primary)] px-5 py-4 text-[var(--btn-primary-text)] sm:px-6">
+          <div className="flex items-center gap-2.5">
             <Terminal className="h-4 w-4 text-[var(--accent)]" />
-            <span className="font-mono text-xs font-semibold text-[var(--surface)]">
-              innogap-orchestrator :: parallel-discovery
+            <span className="font-mono text-xs font-medium text-[var(--surface)]">
+              innogap-orchestrator · prior-art discovery
             </span>
           </div>
 
-          <span className="rounded-full bg-[var(--ink-raised)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
-            Live Execution
+          <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--on-accent)]">
+            Live
           </span>
         </div>
 
         {/* Progress Bar */}
-        <div className="h-1.5 w-full bg-[var(--icon-tile)]">
+        <div className="h-1.5 w-full bg-[var(--muted-bg)]">
           <div
             className="h-full bg-[var(--accent)] transition-all duration-500 ease-out"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
 
-        {/* Stepper Stages */}
-        <div className="p-6 sm:p-8 space-y-6">
+        {/* Stages */}
+        <div className="space-y-5 p-6 sm:p-8">
           {STAGES.map((stage, idx) => {
             const isCompleted = idx < currentStageIndex
             const isCurrent = idx === currentStageIndex
@@ -117,17 +112,16 @@ export default function MissionControlStepper({ problem = '', solution = '' }) {
               <div
                 key={stage.id}
                 className={`flex items-start gap-4 transition-all duration-300 ${
-                  isPending ? 'opacity-40' : 'opacity-100'
+                  isPending ? 'opacity-45' : 'opacity-100'
                 }`}
               >
-                {/* Stage Icon Pin */}
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all ${
                     isCompleted
-                      ? 'bg-[var(--success-bg)] text-[var(--success-text)]'
+                      ? 'bg-[var(--pastel-green)] text-[var(--success-text)]'
                       : isCurrent
-                      ? 'bg-[var(--accent)] text-[var(--on-accent)] ring-4 ring-[var(--accent-tint)] shadow-md'
-                      : 'bg-[var(--icon-tile)] text-[var(--muted)]'
+                      ? 'bg-[var(--accent)] text-[var(--on-accent)] ring-4 ring-[var(--accent-tint)]'
+                      : 'bg-[var(--muted-bg)] text-[var(--muted)]'
                   }`}
                 >
                   {isCompleted ? (
@@ -139,18 +133,25 @@ export default function MissionControlStepper({ problem = '', solution = '' }) {
                   )}
                 </div>
 
-                {/* Stage Info */}
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-[var(--ink)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[var(--ink)]">
                       {stage.title}
                     </h3>
-                    <span className="text-[10px] font-mono uppercase text-[var(--muted)]">
-                      {isCompleted ? 'Completed' : isCurrent ? 'In Progress' : 'Queued'}
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                        isCompleted
+                          ? 'bg-[var(--pastel-green)] text-[var(--success-text)]'
+                          : isCurrent
+                          ? 'bg-[var(--pastel-lime)] text-[var(--ink)]'
+                          : 'bg-[var(--muted-bg)] text-[var(--muted)]'
+                      }`}
+                    >
+                      {isCompleted ? 'Done' : isCurrent ? 'Running' : 'Queued'}
                     </span>
                   </div>
 
-                  <p className="mt-1 text-xs text-[var(--text)]">
+                  <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
                     {stage.desc}
                   </p>
                 </div>
@@ -159,17 +160,17 @@ export default function MissionControlStepper({ problem = '', solution = '' }) {
           })}
         </div>
 
-        {/* Live Idea Under Investigation Footer */}
-        <div className="border-t border-[var(--border)] bg-[var(--bg)]/50 p-5 px-6 sm:px-8">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
-            Investigating Idea:
+        {/* Footer Idea Context */}
+        <div className="border-t border-[var(--border)] bg-[var(--muted-bg)] px-6 py-4 sm:px-8">
+          <p className="text-[11px] font-medium text-[var(--muted)]">
+            Investigating problem
           </p>
-          <p className="mt-1 truncate text-xs font-semibold text-[var(--ink)]">
-            "{problem}"
+          <p className="mt-1 truncate text-xs font-medium text-[var(--ink)]">
+            &ldquo;{problem}&rdquo;
           </p>
           {solution && (
-            <p className="mt-0.5 truncate text-[11px] text-[var(--muted)]">
-              Proposed angle: "{solution}"
+            <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
+              Proposed solution: &ldquo;{solution}&rdquo;
             </p>
           )}
         </div>

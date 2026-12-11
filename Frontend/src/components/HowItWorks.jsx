@@ -3,98 +3,127 @@ import {
   Search,
   Scale,
   Target,
-  ArrowRight,
+  Plus,
 } from 'lucide-react'
 
 const STEPS = [
   {
     number: '01',
-    title: 'Describe',
-    description:
-      'Tell InnoGap about your problem and proposed solution.',
+    title: 'Describe your idea',
+    description: 'Share the core problem and how you plan to solve it.',
     icon: FileText,
+    tileBg: 'bg-[var(--pastel-blue)]',
   },
   {
     number: '02',
-    title: 'Discover',
-    description:
-      'Search across research, open-source projects and existing solutions.',
+    title: 'Discover prior art',
+    description: 'Scan live GitHub repositories and OpenAlex papers.',
     icon: Search,
+    tileBg: 'bg-[var(--pastel-green)]',
   },
   {
     number: '03',
-    title: 'Compare',
-    description:
-      'Understand how existing solutions relate to your approach.',
+    title: 'Filter & compare',
+    description: 'Check real domain alignment and existing capabilities.',
     icon: Scale,
+    tileBg: 'bg-[var(--pastel-yellow)]',
   },
   {
     number: '04',
-    title: 'Identify the gap',
-    description:
-      'See what already exists and where meaningful differences remain.',
+    title: 'Spot the real gap',
+    description: 'See what already exists and what is genuinely missing.',
     icon: Target,
+    tileBg: 'bg-[var(--pastel-lavender)]',
   },
 ]
 
-export default function HowItWorks() {
+export default function HowItWorks({ analysesCount = 0, onStartAnalysis }) {
   return (
-    <section className="dark-surface rounded-[28px] border border-[var(--border)] bg-[var(--ink)] p-5 text-[var(--surface)] shadow-[var(--card-shadow)] sm:p-6">
-      <div className="mb-6">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-          The InnoGap process
-        </p>
+    <div className="space-y-6">
+      {/* Featured Lime Quick-Action Card (matching reference screenshot) */}
+      <section className="rounded-[24px] bg-[var(--accent)] p-5 text-[var(--on-accent)] shadow-[var(--card-shadow)] sm:p-6">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-[var(--on-accent)]/75">
+            Prior-art check
+          </span>
+          <span className="rounded-full bg-[var(--surface)]/90 px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink)]">
+            {analysesCount} tracked
+          </span>
+        </div>
 
-        <h2 className="mt-1 text-lg font-semibold text-[var(--surface)]">
-          How InnoGap Works
+        <h2 className="mt-1.5 text-lg font-semibold tracking-tight text-[var(--on-accent)]">
+          Validate before you build
         </h2>
 
-        <p className="mt-1 text-xs leading-5 text-[var(--dark-text)]">
-          From your idea to a clearer picture.
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--on-accent)]/15">
+          <div className="h-full w-3/4 rounded-full bg-[var(--btn-primary)]" />
+        </div>
+
+        <p className="mt-3 text-xs leading-5 text-[var(--on-accent)]/80">
+          Compare your concept against open-source projects and academic literature in under two minutes.
         </p>
-      </div>
 
-      <div className="space-y-5">
-        {STEPS.map((step, index) => {
-          const Icon = step.icon
+        {onStartAnalysis && (
+          <button
+            type="button"
+            onClick={onStartAnalysis}
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--btn-primary)] px-4 py-2.5 text-xs font-medium text-[var(--btn-primary-text)] shadow-sm transition hover:bg-[var(--btn-primary-hover)]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Start new analysis</span>
+          </button>
+        )}
+      </section>
 
-          return (
-            <div
-              key={step.number}
-              className="group relative flex gap-3"
-            >
-              {/* connector */}
-              {index < STEPS.length - 1 && (
-                <div className="absolute left-5 top-11 h-8 w-px bg-[var(--dark-text)]" />
-              )}
+      {/* Clean White Process Checklist Card */}
+      <section className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)] sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-[var(--ink)]">
+              How InnoGap works
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
+              Four-stage discovery pipeline
+            </p>
+          </div>
+          <span className="rounded-full bg-[var(--muted-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--muted)]">
+            4 steps
+          </span>
+        </div>
 
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--icon-tile)] text-[var(--ink)] transition group-hover:bg-[var(--ink-raised)] group-hover:text-[var(--dark-text)]">
-                <Icon className="h-4.5 w-4.5" />
-              </div>
+        <div className="space-y-3.5">
+          {STEPS.map((step) => {
+            const Icon = step.icon
 
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold tracking-wider text-[var(--dark-text)]">
-                    {step.number}
-                  </span>
+            return (
+              <div
+                key={step.number}
+                className="flex items-start gap-3 rounded-2xl p-2 transition hover:bg-[var(--muted-bg)]"
+              >
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${step.tileBg} text-[var(--ink)]`}
+                >
+                  <Icon className="h-4 w-4" strokeWidth={1.9} />
+                </span>
 
-                  <h3 className="text-sm font-semibold text-[var(--surface)]">
-                    {step.title}
-                  </h3>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-semibold text-[var(--muted)]">
+                      {step.number}
+                    </span>
+                    <h3 className="text-sm font-medium text-[var(--ink)]">
+                      {step.title}
+                    </h3>
+                  </div>
+                  <p className="mt-0.5 text-xs leading-5 text-[var(--muted)]">
+                    {step.description}
+                  </p>
                 </div>
-
-                <p className="mt-1 text-xs leading-5 text-[var(--dark-text)]">
-                  {step.description}
-                </p>
               </div>
-            </div>
-          )
-        })}
-      </div>
-
-      
-
-      
-    </section>
+            )
+          })}
+        </div>
+      </section>
+    </div>
   )
 }

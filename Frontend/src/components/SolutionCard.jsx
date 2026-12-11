@@ -11,12 +11,12 @@ function truncateText(text, maxLength = 160) {
 }
 
 export default function SolutionCard({ solution }) {
-  const Icon = ICONS[solution.icon]
+  const Icon = ICONS[solution.icon] ?? Bot
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)]">
+    <div className="rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)]">
       <div className="mb-3 flex items-center gap-3">
-        <span className={`flex h-10 w-10 items-center justify-center rounded-full ${solution.iconBg}`}>
+        <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${solution.iconBg}`}>
           <Icon className="h-5 w-5" />
         </span>
         <div>
@@ -25,17 +25,17 @@ export default function SolutionCard({ solution }) {
         </div>
       </div>
 
-      <p className="mb-4 text-sm leading-relaxed text-[var(--text)]">
-  {truncateText(solution.description, 160)}
-</p>
+      <p className="mb-4 text-sm leading-6 text-[var(--text)]">
+        {truncateText(solution.description, 160)}
+      </p>
 
-      <div className="rounded-lg bg-[var(--bg)] p-3">
-        <p className="mb-2 text-xs text-[var(--text)]">Key Capabilities</p>
+      <div className="rounded-2xl bg-[var(--muted-bg)] p-3.5">
+        <p className="mb-2 text-xs font-medium text-[var(--muted)]">Key capabilities</p>
         <div className="flex flex-wrap gap-2">
           {solution.capabilities.map((cap) => (
             <span
               key={cap}
-              className="rounded-md bg-[var(--icon-tile)] px-2.5 py-1 text-xs font-medium text-[var(--ink)]"
+              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink)]"
             >
               {cap}
             </span>
