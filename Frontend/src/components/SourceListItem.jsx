@@ -9,8 +9,8 @@ export default function SourceListItem({ source, active, onClick }) {
       onClick={onClick}
       className={`flex w-full items-start gap-3.5 rounded-[20px] border p-4 text-left shadow-[var(--card-shadow)] transition ${
         active
-          ? 'border-[var(--btn-primary)] bg-[var(--surface)] ring-1 ring-[var(--btn-primary)]/15'
-          : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--ink)]/20 hover:bg-[var(--muted-bg)]/50'
+          ? 'border-[var(--btn-primary)] bg-[var(--surface)] ring-1 ring-[var(--ink-15)]'
+          : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--ink-20)] hover:bg-[var(--muted-bg-60)]'
       }`}
     >
       <SourceIcon icon={source.icon} style={source.iconStyle} className="h-10 w-10 rounded-xl" />

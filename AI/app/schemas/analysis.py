@@ -42,6 +42,8 @@ class AnalysisResponse(BaseModel):
     overallResult: str
     overallResultNote: str
     proposed: str
+    problemStatement: Optional[str] = None
+    mySolution: Optional[str] = None
     existingTech: List[str] = Field(default_factory=list)
     potentialGap: str
     summary: str

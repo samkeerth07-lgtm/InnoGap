@@ -466,13 +466,45 @@ class OrchestratorAgent:
         analysis = final_state.get("problem_analysis")
         technologies = analysis.technologies if analysis else []
 
+        raw_problem = (request.ProblemStatement or "").strip()
+        raw_solution = (request.MySolution or "").strip()
+
+        def _compact_headline(text: str, limit: int = 88) -> str:
+            first_line = next((line.strip() for line in text.splitlines() if line.strip()), text.strip())
+            if len(first_line) <= limit:
+                return first_line
+            cut = first_line[:limit].rsplit(" ", 1)[0].rstrip(".,;:-")
+            return f"{cut}…"
+
+        if len(raw_problem) <= 88 and "\n" not in raw_problem:
+            brief_title = raw_problem
+        elif analysis and analysis.domain:
+            brief_title = _compact_headline(analysis.domain, 88)
+        elif analysis and analysis.problem:
+            brief_title = _compact_headline(analysis.problem, 88)
+        else:
+            brief_title = _compact_headline(raw_problem, 88)
+
+        brief_description = (
+            analysis.problem.strip()
+            if analysis and analysis.problem
+            else "The system analyzes your idea, searches for existing solutions, compares capabilities and identifies the gap in the current landscape."
+        )
+
+        if analysis and analysis.proposedSolution and (len(raw_solution) > 220 or "\n" in raw_solution):
+            brief_proposed = analysis.proposedSolution.strip()
+        else:
+            brief_proposed = raw_solution or "No proposed solution provided."
+
         return AnalysisResponse(
             status="Analysis Complete",
-            title=request.ProblemStatement,
-            description="The system analyzes your idea, searches for existing solutions, compares capabilities and identifies the gap in the current landscape.",
+            title=brief_title,
+            description=brief_description,
             overallResult=final_state.get("overall_result", "No Similar Solution"),
             overallResultNote=final_state.get("overall_result_note", ""),
-            proposed=request.MySolution or "No proposed solution provided.",
+            proposed=brief_proposed,
+            problemStatement=raw_problem,
+            mySolution=raw_solution,
             existingTech=technologies,
             potentialGap=final_state.get(
                 "potential_gap",

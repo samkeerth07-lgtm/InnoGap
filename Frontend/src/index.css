@@ -47,9 +47,19 @@
   --danger-text: #B4232A;
   --error: #D83B42;
 
-  /* Legacy aliases mapped smoothly */
+  /* Legacy aliases & valid translucent tokens */
   --dark-text: #C7CDC5;
   --icon-tile: #F6F7F4;
+  --surface-85: rgba(255, 255, 255, 0.88);
+  --surface-70: rgba(255, 255, 255, 0.72);
+  --muted-bg-60: rgba(246, 247, 244, 0.65);
+  --pastel-blue-70: rgba(220, 239, 250, 0.72);
+  --pastel-lime-70: rgba(230, 248, 160, 0.72);
+  --ink-75: rgba(17, 19, 17, 0.74);
+  --ink-60: rgba(17, 19, 17, 0.58);
+  --ink-20: rgba(17, 19, 17, 0.2);
+  --ink-15: rgba(17, 19, 17, 0.14);
+  --error-25: rgba(216, 59, 66, 0.28);
   --card-shadow: 0 2px 10px rgba(17, 19, 17, 0.04);
   --card-shadow-hover: 0 8px 24px rgba(17, 19, 17, 0.07);
   --overlay: rgb(17 19 17 / 0.28);

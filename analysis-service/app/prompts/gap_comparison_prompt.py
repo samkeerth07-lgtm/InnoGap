@@ -27,8 +27,8 @@ Return ONLY valid JSON:
 
 Rules:
 1. "summary": State clearly in 2 concise sentences that no directly matching open-source repositories or research papers addressing this specific problem were found in the analyzed GitHub and OpenAlex sources.
-2. "potentialGap": State in 2-3 concise sentences the specific operational problem and key capabilities from the user's proposal that appear unaddressed in the searched sources — do NOT invent any external tools or claim legal/patent novelty.
-3. No markdown, no code fences, no text outside JSON.
+2. "potentialGap": Write 3 concise bullet points separated by newlines (`- Point 1\n- Point 2\n- Point 3`) describing the unaddressed operational problem, missing target-user capabilities, and open technical direction from the user's proposal — do NOT invent any external tools or claim legal/patent novelty.
+3. No code fences or text outside JSON.
 """
 
     solutions_json = json.dumps(simplified_solutions, indent=2)
@@ -79,15 +79,11 @@ Rules for "summary":
 
 Rules for "potentialGap":
 
-1. Identify meaningful differences between the user's
-   proposed solution and the existing solutions.
-2. Focus on functionality, approach, technology,
-   target use case, or implementation.
-3. If there is no clear difference, say that no clear
-   gap was identified from the analyzed sources.
-4. Do not invent features or capabilities.
-5. Do not claim legal or patent novelty.
-6. Keep it concise.
+1. Format "potentialGap" as 3 to 4 crisp, easy-to-compare bullet points separated by newlines (`- ...\\n- ...\\n- ...`) so users can scan each difference immediately.
+2. Each bullet should highlight ONE specific comparison gap (functionality, automation/workflow, user experience/control, or target-domain capability) between the user's solution and the existing solutions.
+3. Keep each bullet to 1 short sentence (no multi-line paragraphs inside a single bullet).
+4. If there is no clear difference, say that no clear gap was identified from the analyzed sources.
+5. Do not invent features or capabilities, and do not claim legal or patent novelty.
 
 Do not include:
 - markdown

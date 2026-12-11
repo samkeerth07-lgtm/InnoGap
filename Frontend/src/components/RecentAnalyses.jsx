@@ -75,7 +75,7 @@ export default function RecentAnalyses({
                 onClick={() => onSelect?.(analysis)}
                 className={`group flex w-full items-center gap-3 rounded-[18px] border px-3.5 py-3.5 text-left transition duration-200 sm:gap-4 sm:px-4 ${
                   index === 0
-                    ? 'border-[var(--border)] bg-gradient-to-r from-[var(--pastel-blue)]/55 via-[var(--surface)] to-[var(--surface)] hover:border-[var(--ink)]/20'
+                    ? 'border-[var(--border)] bg-gradient-to-r from-[var(--pastel-blue-70)] via-[var(--surface)] to-[var(--surface)] hover:border-[var(--ink-20)]'
                     : 'border-transparent bg-[var(--surface)] hover:border-[var(--border)] hover:bg-[var(--muted-bg)]'
                 }`}
               >

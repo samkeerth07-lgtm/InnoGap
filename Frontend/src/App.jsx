@@ -195,11 +195,16 @@ export default function App() {
       }
 
       const result = await response.json()
+      const enrichedResult = {
+        ...result,
+        problemStatement: result.problemStatement || problem,
+        mySolution: result.mySolution || solution,
+      }
 
       const newEntry = {
         id: `local-${Date.now()}`,
 
-        title: truncate(problem),
+        title: truncate(result.title || problem),
 
         icon: DEFAULT_NEW_ANALYSIS_ICON,
 
@@ -212,7 +217,7 @@ export default function App() {
 
         date: formatToday(),
 
-        resultData: result,
+        resultData: enrichedResult,
 
         problemStatement: problem,
 
@@ -226,7 +231,7 @@ export default function App() {
       ])
 
       // Open result
-      openResult(result)
+      openResult(enrichedResult)
 
     } catch (error) {
       console.error(
