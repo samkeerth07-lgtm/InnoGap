@@ -27,6 +27,88 @@ function getSimilarityLabel(similarity) {
   return String(similarity)
 }
 
+function formatHeadline(text = '', maxLength = 96) {
+  const clean = String(text || '').trim()
+  if (!clean) return 'Innovation analysis'
+  const firstLine = clean.split(/\r?\n/).find((line) => line.trim())?.trim() || clean
+  if (firstLine.length <= maxLength) return firstLine
+  return `${firstLine.slice(0, maxLength - 1).trimEnd()}…`
+}
+
+function formatConciseText(text = '', maxLength = 340) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim()
+  if (!clean) return ''
+  if (clean.length <= maxLength) return clean
+
+  // Prefer ending cleanly on a complete sentence inside maxLength
+  const windowText = clean.slice(0, maxLength)
+  const lastPeriod = Math.max(
+    windowText.lastIndexOf('. '),
+    windowText.lastIndexOf('! '),
+    windowText.lastIndexOf('? '),
+  )
+  if (lastPeriod > maxLength * 0.45) {
+    return windowText.slice(0, lastPeriod + 1).trim()
+  }
+
+  const wordBoundary = windowText.lastIndexOf(' ')
+  const cut = wordBoundary > maxLength * 0.6 ? windowText.slice(0, wordBoundary) : windowText
+  return `${cut.trimEnd()}…`
+}
+
+function formatProposalDisplay(text = '') {
+  const raw = String(text || '').trim()
+  if (!raw) return { lead: '', points: [] }
+
+  // Extract explicit markdown/numbered bullets only; don't turn normal paragraphs into bullets
+  const lines = raw.split(/\r?\n+/).map((l) => l.trim()).filter(Boolean)
+  const bulletRegex = /^(?:[-*•]+|\d+[.)])\s+/
+  const leadParts = []
+  const bulletParts = []
+
+  for (const line of lines) {
+    if (bulletRegex.test(line)) {
+      bulletParts.push(line.replace(bulletRegex, '').trim())
+    } else if (bulletParts.length === 0) {
+      leadParts.push(line)
+    }
+  }
+
+  if (bulletParts.length > 0) {
+    return {
+      lead: formatConciseText(leadParts.join(' '), 320),
+      points: bulletParts.slice(0, 4).map((p) => formatConciseText(p, 160)),
+    }
+  }
+
+  return {
+    lead: formatConciseText(lines.join(' '), 380),
+    points: [],
+  }
+}
+
+function formatGapPoints(text = '') {
+  const raw = String(text || '').trim()
+  if (!raw) return []
+
+  const lines = raw
+    .split(/\r?\n+/)
+    .map((line) => line.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, '').trim())
+    .filter(Boolean)
+
+  if (lines.length > 1) {
+    return lines
+  }
+
+  // Fallback for existing paragraph responses: split cleanly by sentence boundaries
+  const sentences = lines[0]
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9“"'])/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+
+  return sentences.length > 0 ? sentences : lines
+}
+
 function EvidenceBadge({ label, active = true }) {
   return (
     <span
@@ -89,8 +171,17 @@ export default function AnalysisResultPage({
 }) {
   const [selectedSolution, setSelectedSolution] = useState(initialSelectedSolution)
   const [copied, setCopied] = useState(false)
+  const [showOriginalSubmission, setShowOriginalSubmission] = useState(false)
 
   const solutions = result.similarSolutions || []
+  const displayHeadline = formatHeadline(result.title)
+  const rawProblem = result.problemStatement || (result.title && result.title.length > 100 ? result.title : '')
+  const rawSolution = result.mySolution || result.proposed || ''
+  const proposal = formatProposalDisplay(result.proposed)
+  const gapPoints = formatGapPoints(result.potentialGap)
+  const hasLongSubmission = Boolean(
+    (rawProblem && rawProblem.length > 110) || (rawSolution && rawSolution.length > 280),
+  )
 
   const getImplementationEvidence = (solution) => {
     const implementation = solution?.implementation || {}
@@ -217,18 +308,47 @@ ${result.summary || ''}
         </div>
 
         <h1 className="max-w-4xl text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-[34px] sm:leading-[1.16]">
-          {result.title}
+          {displayHeadline}
         </h1>
 
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
-          {result.description}
+          {formatConciseText(result.description, 240)}
         </p>
+
+        {hasLongSubmission && (
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => setShowOriginalSubmission((prev) => !prev)}
+              className="print:hidden inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--muted)] transition hover:bg-[var(--muted-bg)] hover:text-[var(--ink)]"
+            >
+              <span>{showOriginalSubmission ? 'Hide submitted brief' : 'View submitted problem & solution'}</span>
+            </button>
+
+            {showOriginalSubmission && (
+              <div className="mt-3 grid grid-cols-1 gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs leading-6 text-[var(--text)] shadow-[var(--card-shadow)] md:grid-cols-2">
+                {rawProblem && (
+                  <div>
+                    <p className="mb-1 font-semibold text-[var(--ink)]">Submitted problem statement</p>
+                    <p className="whitespace-pre-line">{rawProblem}</p>
+                  </div>
+                )}
+                {rawSolution && (
+                  <div>
+                    <p className="mb-1 font-semibold text-[var(--ink)]">Submitted proposed solution</p>
+                    <p className="whitespace-pre-line">{rawSolution}</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Hero: Executive Verdict (soft-blue to white pastel gradient) */}
-      <section className="rounded-[24px] border border-[var(--border)] bg-gradient-to-br from-[var(--pastel-blue)]/75 via-[var(--surface)] to-[var(--surface)] p-6 shadow-[var(--card-shadow)] sm:p-7">
+      {/* Hero: Executive Verdict + Summary (soft-blue to white pastel gradient) */}
+      <section className="rounded-[24px] border border-[var(--border)] bg-gradient-to-br from-[var(--pastel-blue-70)] via-[var(--surface)] to-[var(--surface)] p-6 shadow-[var(--card-shadow)] sm:p-7">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <p className="text-xs font-medium text-[var(--muted)]">
               Executive verdict
             </p>
@@ -242,48 +362,80 @@ ${result.summary || ''}
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)]/95 p-2 shadow-[var(--card-shadow)]">
+          <div className="flex shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[var(--card-shadow)]">
             <VerdictBadge
               value={result.overallResult}
               className="inline-flex rounded-xl px-5 py-2.5 text-xs font-semibold uppercase tracking-wider"
             />
           </div>
         </div>
-      </section>
 
-      {/* Core Comparison Grid: Proposed Approach vs Identified Gap */}
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        {/* Proposed Approach */}
-        <div className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)]">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--pastel-lime)] text-[var(--ink)]">
-              <Lightbulb className="h-5 w-5" strokeWidth={1.9} />
-            </span>
-
-            <div>
-              <h2 className="text-base font-semibold text-[var(--ink)]">
-                Your proposed approach
-              </h2>
-              <p className="text-xs text-[var(--muted)]">
-                Submitted solution &amp; scope
-              </p>
+        {result.summary && (
+          <div className="mt-5 border-t border-[var(--border)] pt-4">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--pastel-yellow)] text-[var(--ink)]">
+                <FileText className="h-3.5 w-3.5" strokeWidth={1.9} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-[var(--ink)]">
+                  Executive summary
+                </p>
+                <p className="mt-1 text-sm leading-6 text-[var(--text)]">
+                  {result.summary}
+                </p>
+              </div>
             </div>
           </div>
+        )}
+      </section>
 
-          <p className="text-sm leading-6 text-[var(--text)]">
-            {result.proposed}
-          </p>
+      {/* Proposed Approach (clean single compact card, zero dead vertical space) */}
+      <section className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+          <div>
+            <div className="mb-3 flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--pastel-lime)] text-[var(--ink)]">
+                <Lightbulb className="h-4.5 w-4.5" strokeWidth={1.9} />
+              </span>
+              <div>
+                <h2 className="text-base font-semibold text-[var(--ink)]">
+                  Your proposed approach
+                </h2>
+                <p className="text-xs text-[var(--muted)]">
+                  Submitted solution &amp; scope
+                </p>
+              </div>
+            </div>
+
+            <p className="text-sm leading-6 text-[var(--text)]">
+              {proposal.lead || 'No proposed solution provided.'}
+            </p>
+
+            {proposal.points.length > 0 && (
+              <ul className="mt-3 space-y-2">
+                {proposal.points.map((pt, idx) => (
+                  <li
+                    key={`${idx}-${pt.slice(0, 20)}`}
+                    className="flex items-start gap-2.5 rounded-xl bg-[var(--muted-bg)] px-3.5 py-2 text-xs leading-5 text-[var(--text)]"
+                  >
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           {result.existingTech?.length > 0 && (
-            <div className="mt-5 border-t border-[var(--border)] pt-4">
-              <p className="mb-2.5 text-xs font-medium text-[var(--muted)]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--muted-bg)] p-4 sm:p-5">
+              <p className="mb-3 text-xs font-semibold text-[var(--ink)]">
                 Core technologies &amp; concepts
               </p>
               <div className="flex flex-wrap gap-2">
                 {result.existingTech.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-full border border-[var(--border)] bg-[var(--muted-bg)] px-3 py-1 text-xs font-medium text-[var(--ink)]"
+                    className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--ink)]"
                   >
                     {tech}
                   </span>
@@ -292,52 +444,71 @@ ${result.summary || ''}
             </div>
           )}
         </div>
+      </section>
 
-        {/* Identified Research Gap (Soft Lavender Card inspired by reference screenshot 2) */}
-        <div className="flex flex-col justify-between rounded-[24px] bg-[var(--pastel-lavender)] p-6 text-[var(--ink)] shadow-[var(--card-shadow)]">
-          <div>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface)] text-[var(--ink)]">
-                  <Target className="h-5 w-5" strokeWidth={1.9} />
-                </span>
+      {/* Identified Research Gap (Full-width Soft Lavender Card with clean 2-col point cards) */}
+      <section className="rounded-[24px] bg-[var(--pastel-lavender)] p-6 text-[var(--ink)] shadow-[var(--card-shadow)]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface)] text-[var(--ink)]">
+              <Target className="h-5 w-5" strokeWidth={1.9} />
+            </span>
 
-                <div>
-                  <h2 className="text-base font-semibold text-[var(--ink)]">
-                    Identified research gap
-                  </h2>
-                  <p className="text-xs text-[var(--ink)]/70">
-                    What existing solutions haven&rsquo;t solved yet
-                  </p>
-                </div>
-              </div>
-
-              <span className="rounded-full bg-[var(--surface)]/90 px-2.5 py-1 text-[11px] font-medium text-[var(--ink)]">
-                Gap analysis
-              </span>
-            </div>
-
-            <div className="rounded-2xl bg-[var(--surface)]/80 p-4 text-sm leading-6 text-[var(--ink)]">
-              {result.potentialGap}
+            <div>
+              <h2 className="text-base font-semibold text-[var(--ink)]">
+                Identified research gap
+              </h2>
+              <p className="text-xs text-[var(--ink-75)]">
+                Key differences vs. existing solutions
+              </p>
             </div>
           </div>
 
-          {onPivot && (
-            <div className="print:hidden mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--surface)]/65 px-4 py-3">
-              <span className="text-xs text-[var(--ink)]/80">
-                Want to test a refined angle?
-              </span>
-              <button
-                type="button"
-                onClick={() => onPivot(result)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--btn-primary)] px-4 py-2 text-xs font-medium text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)]"
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-                <span>Pivot &amp; re-analyze</span>
-              </button>
-            </div>
-          )}
+          <span className="rounded-full bg-[var(--surface-85)] px-3 py-1 text-[11px] font-medium text-[var(--ink)]">
+            {gapPoints.length} {gapPoints.length === 1 ? 'point' : 'points'}
+          </span>
         </div>
+
+        {gapPoints.length > 0 ? (
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {gapPoints.map((point, idx) => {
+              const spanLastOdd = gapPoints.length % 2 === 1 && idx === gapPoints.length - 1
+              return (
+                <li
+                  key={`${idx}-${point.slice(0, 24)}`}
+                  className={`flex items-start gap-3 rounded-2xl bg-[var(--surface-85)] px-4 py-3.5 text-sm leading-6 text-[var(--ink)] ${
+                    spanLastOdd ? 'md:col-span-2' : ''
+                  }`}
+                >
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--pastel-lavender)] text-xs font-semibold text-[var(--ink)]">
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">{point}</span>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <div className="rounded-2xl bg-[var(--surface-85)] p-4 text-sm leading-6 text-[var(--ink)]">
+            No clear gap identified yet.
+          </div>
+        )}
+
+        {onPivot && (
+          <div className="print:hidden mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--surface-70)] px-4 py-3">
+            <span className="text-xs font-medium text-[var(--ink-75)]">
+              Want to test a refined angle?
+            </span>
+            <button
+              type="button"
+              onClick={() => onPivot(result)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--btn-primary)] px-4 py-2 text-xs font-medium text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Pivot &amp; re-analyze</span>
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Discovered Prior Art & Existing Solutions */}
@@ -374,7 +545,7 @@ ${result.summary || ''}
                   key={solution.id}
                   type="button"
                   onClick={() => setSelectedSolution(solution)}
-                  className="group w-full rounded-[20px] border border-[var(--border)] bg-[var(--muted-bg)]/55 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--ink)]/20 hover:bg-[var(--surface)] hover:shadow-[var(--card-shadow-hover)] sm:p-5"
+                  className="group w-full rounded-[20px] border border-[var(--border)] bg-[var(--muted-bg-60)] p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--ink-20)] hover:bg-[var(--surface)] hover:shadow-[var(--card-shadow-hover)] sm:p-5"
                 >
                   <div className="flex items-start gap-3.5 sm:gap-4">
                     <div className="hidden pt-1 text-xs font-semibold text-[var(--muted)] sm:block">
@@ -433,7 +604,7 @@ ${result.summary || ''}
               )
             })
           ) : (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--muted-bg)]/40 p-10 text-center">
+            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--muted-bg-60)] p-10 text-center">
               <p className="text-sm font-medium text-[var(--ink)]">
                 No similar existing solutions were found
               </p>
@@ -442,24 +613,6 @@ ${result.summary || ''}
               </p>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* Executive Summary */}
-      <section className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)]">
-        <div className="flex items-start gap-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--pastel-yellow)] text-[var(--ink)]">
-            <FileText className="h-5 w-5" strokeWidth={1.8} />
-          </span>
-
-          <div>
-            <h3 className="text-base font-semibold text-[var(--ink)]">
-              Executive summary
-            </h3>
-            <p className="mt-2 max-w-4xl text-sm leading-6 text-[var(--text)]">
-              {result.summary}
-            </p>
-          </div>
         </div>
       </section>
 
@@ -474,7 +627,7 @@ ${result.summary || ''}
           />
 
           <aside className="absolute right-0 top-0 flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 px-6 py-4 backdrop-blur">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-6 py-4">
               <p className="text-sm font-semibold text-[var(--ink)]">
                 Candidate solution details
               </p>

@@ -88,7 +88,7 @@ export default function CommandBarModal({
             </button>
           </div>
 
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--muted-bg)] px-4 py-3 transition focus-within:border-[var(--btn-primary)] focus-within:bg-[var(--surface)] focus-within:ring-2 focus-within:ring-[var(--btn-primary)]/10">
+          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--muted-bg)] px-4 py-3 transition focus-within:border-[var(--btn-primary)] focus-within:bg-[var(--surface)] focus-within:ring-2 focus-within:ring-[var(--ink-15)]">
             <Search className="h-4 w-4 shrink-0 text-[var(--muted)]" />
             <input
               type="text"
@@ -122,31 +122,31 @@ export default function CommandBarModal({
                 <button
                   type="button"
                   onClick={() => handleAction(() => onNavigate('new-analysis'))}
-                  className="group flex items-center gap-3 rounded-[18px] border border-[var(--border)] bg-[var(--pastel-lime)]/65 p-3.5 text-left transition hover:border-[var(--ink)]/20 hover:bg-[var(--accent)]"
+                  className="group flex items-center gap-3 rounded-[18px] border border-[var(--border)] bg-[var(--pastel-lime-70)] p-3.5 text-left transition hover:border-[var(--ink-20)] hover:bg-[var(--accent)]"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--btn-primary)] text-[var(--btn-primary-text)]">
                     <PlusCircle className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs font-semibold text-[var(--ink)]">Start a new analysis</span>
-                    <span className="mt-0.5 block text-[11px] text-[var(--ink)]/75">Explore an idea for gaps</span>
+                    <span className="mt-0.5 block text-[11px] text-[var(--ink-75)]">Explore an idea for gaps</span>
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink)]/60 transition group-hover:translate-x-0.5 group-hover:text-[var(--ink)]" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink-60)] transition group-hover:translate-x-0.5 group-hover:text-[var(--ink)]" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleAction(() => onNavigate('saved-ideas'))}
-                  className="group flex items-center gap-3 rounded-[18px] border border-[var(--border)] bg-[var(--pastel-blue)]/65 p-3.5 text-left transition hover:border-[var(--ink)]/20 hover:bg-[var(--pastel-blue)]"
+                  className="group flex items-center gap-3 rounded-[18px] border border-[var(--border)] bg-[var(--pastel-blue-70)] p-3.5 text-left transition hover:border-[var(--ink-20)] hover:bg-[var(--pastel-blue)]"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface)] text-[var(--ink)]">
                     <Bookmark className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs font-semibold text-[var(--ink)]">View saved ideas</span>
-                    <span className="mt-0.5 block text-[11px] text-[var(--ink)]/75">Open bookmarked reports</span>
+                    <span className="mt-0.5 block text-[11px] text-[var(--ink-75)]">Open bookmarked reports</span>
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink)]/60 transition group-hover:translate-x-0.5 group-hover:text-[var(--ink)]" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink-60)] transition group-hover:translate-x-0.5 group-hover:text-[var(--ink)]" />
                 </button>
               </div>
             </div>

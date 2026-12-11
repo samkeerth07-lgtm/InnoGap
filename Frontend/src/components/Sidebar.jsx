@@ -71,7 +71,7 @@ export default function Sidebar({
             type="button"
             onClick={() => onOpenCommandBar?.()}
             aria-label="Search ideas"
-            className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 pr-3 text-left shadow-[var(--card-shadow)] transition hover:border-[var(--ink)]/20 hover:bg-[var(--surface)]"
+            className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 pr-3 text-left shadow-[var(--card-shadow)] transition hover:border-[var(--ink-20)] hover:bg-[var(--surface)]"
           >
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
               <Search className="h-3.5 w-3.5" strokeWidth={2.2} />

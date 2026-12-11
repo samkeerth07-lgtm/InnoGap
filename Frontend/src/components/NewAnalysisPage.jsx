@@ -85,7 +85,7 @@ export default function NewAnalysisPage({
       {/* Header */}
       <header>
         <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--muted)] shadow-[var(--card-shadow)]">
-          <span className="h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--ink)]/15" />
+          <span className="h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--ink-15)]" />
           <span>New idea workspace</span>
         </div>
 
@@ -113,7 +113,7 @@ export default function NewAnalysisPage({
               key={tmpl.label}
               type="button"
               onClick={() => applyTemplate(tmpl)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted-bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--ink)]/25 hover:bg-[var(--pastel-lime)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted-bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--ink-20)] hover:bg-[var(--pastel-lime)]"
             >
               <Sparkles className="h-3 w-3 text-[var(--muted)]" />
               <span>{tmpl.label}</span>
@@ -124,7 +124,7 @@ export default function NewAnalysisPage({
 
       {/* Error Banner */}
       {error && (
-        <div className="flex items-start gap-3 rounded-[20px] border border-[var(--error)]/25 bg-[var(--pastel-red)] p-4 text-[var(--danger-text)]">
+        <div className="flex items-start gap-3 rounded-[20px] border border-[var(--error-25)] bg-[var(--pastel-red)] p-4 text-[var(--danger-text)]">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--error)]" />
           <div className="flex-1 text-sm leading-6">
             <p className="font-semibold">Analysis could not be completed</p>
@@ -134,7 +134,7 @@ export default function NewAnalysisPage({
             <button
               type="button"
               onClick={onClearError}
-              className="rounded-full bg-[var(--surface)]/70 px-3 py-1 text-xs font-medium text-[var(--danger-text)] transition hover:bg-[var(--surface)]"
+              className="rounded-full bg-[var(--surface-70)] px-3 py-1 text-xs font-medium text-[var(--danger-text)] transition hover:bg-[var(--surface)]"
             >
               Dismiss
             </button>

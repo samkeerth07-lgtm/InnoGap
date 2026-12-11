@@ -72,17 +72,17 @@ export default function DashboardStats({ analyses = [], savedIdeas = [] }) {
             className={`rounded-[18px] ${cardBg} p-4 transition duration-200 hover:-translate-y-0.5 sm:p-5`}
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[var(--ink)]/75">
+              <p className="text-xs font-medium text-[var(--ink-75)]">
                 {label}
               </p>
-              <Icon className="h-4 w-4 text-[var(--ink)]/60" strokeWidth={1.8} />
+              <Icon className="h-4 w-4 text-[var(--ink-60)]" strokeWidth={1.8} />
             </div>
 
             <p className="mt-3 text-3xl font-semibold tracking-tight text-[var(--ink)]">
               {value}
             </p>
 
-            <p className="mt-2 text-xs text-[var(--ink)]/65">
+            <p className="mt-2 text-xs text-[var(--ink-60)]">
               {note}
             </p>
           </div>

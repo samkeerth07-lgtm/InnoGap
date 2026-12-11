@@ -43,10 +43,10 @@ export default function HowItWorks({ analysesCount = 0, onStartAnalysis }) {
       {/* Featured Lime Quick-Action Card (matching reference screenshot) */}
       <section className="rounded-[24px] bg-[var(--accent)] p-5 text-[var(--on-accent)] shadow-[var(--card-shadow)] sm:p-6">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-[var(--on-accent)]/75">
+          <span className="text-xs font-medium text-[var(--ink-75)]">
             Prior-art check
           </span>
-          <span className="rounded-full bg-[var(--surface)]/90 px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink)]">
+          <span className="rounded-full bg-[var(--surface-85)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink)]">
             {analysesCount} tracked
           </span>
         </div>
@@ -55,11 +55,11 @@ export default function HowItWorks({ analysesCount = 0, onStartAnalysis }) {
           Validate before you build
         </h2>
 
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--on-accent)]/15">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ink-15)]">
           <div className="h-full w-3/4 rounded-full bg-[var(--btn-primary)]" />
         </div>
 
-        <p className="mt-3 text-xs leading-5 text-[var(--on-accent)]/80">
+        <p className="mt-3 text-xs leading-5 text-[var(--ink-75)]">
           Compare your concept against open-source projects and academic literature in under two minutes.
         </p>
 
