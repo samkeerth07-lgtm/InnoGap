@@ -3,8 +3,7 @@ import {
   CirclePlus,
   FileText,
   Bookmark,
-  ChevronDown,
-  Settings,
+  Search,
   Lightbulb,
 } from 'lucide-react'
 
@@ -18,35 +17,30 @@ const NAV_ITEMS = [
 export default function Sidebar({
   active = 'dashboard',
   onNavigate,
+  onOpenCommandBar,
 }) {
   return (
-    <aside className="relative z-20 flex h-[72px] w-full shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-3 backdrop-blur-xl sm:px-6">
-      {/* Brand */}
-      <div className="shrink-0 px-1">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--ink)] shadow-sm">
-            <Lightbulb
-              className="h-5 w-5 text-[var(--accent)]"
-              strokeWidth={2}
-            />
-          </div>
+    <header className="print:hidden w-full shrink-0 bg-[var(--bg)]">
+      <div className="mx-auto flex h-[76px] w-full max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Brand */}
+        <button
+          type="button"
+          onClick={() => onNavigate?.('dashboard')}
+          className="group flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-2 text-left transition"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--btn-primary)] text-[var(--accent)] shadow-sm transition group-hover:scale-105">
+            <Lightbulb className="h-[18px] w-[18px]" strokeWidth={2.2} />
+          </span>
+          <span className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">
+            InnoGap
+          </span>
+        </button>
 
-          <div>
-            <p className="text-base font-bold tracking-tight text-[var(--ink)]">
-              InnoGap
-            </p>
-            
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <div className="flex min-w-0 flex-1 items-center justify-center px-2">
-        <p className="hidden">
-          Workspace
-        </p>
-
-        <nav className="dark-surface flex items-center gap-1 overflow-x-auto rounded-full bg-[var(--ink)] p-1">
+        {/* Pill Navigation */}
+        <nav
+          aria-label="Primary"
+          className="flex min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 shadow-[var(--card-shadow)]"
+        >
           {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
             const isActive = key === active
 
@@ -56,72 +50,41 @@ export default function Sidebar({
                 type="button"
                 title={label}
                 onClick={() => onNavigate?.(key)}
-                className={`group flex shrink-0 items-center gap-1 rounded-full px-2.5 py-2 text-left text-xs font-semibold transition-all duration-200 sm:px-4 ${
+                className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200 sm:px-4 sm:py-2 sm:text-[13px] ${
                   isActive
-                    ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
-                    : 'text-[var(--dark-text)] hover:bg-[var(--ink-raised)] hover:text-[var(--surface)]'
+                    ? 'bg-[var(--btn-primary)] text-[var(--btn-primary-text)] shadow-sm'
+                    : 'text-[var(--muted)] hover:bg-[var(--muted-bg)] hover:text-[var(--ink)]'
                 }`}
               >
-                <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${
-                    isActive
-                      ? 'text-[var(--on-accent)]'
-                      : 'text-[var(--icon-decor)] group-hover:text-[var(--surface)]'
-                  }`}
-                >
-                  <Icon
-                    className="h-4 w-4"
-                    strokeWidth={1.9}
-                  />
-                </span>
-
-                <span className="sr-only lg:not-sr-only lg:flex-1">{label}</span>
-
-                {isActive && <span className="sr-only">Current page</span>}
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.9} />
+                <span className="hidden md:inline">{label}</span>
+                <span className="sr-only md:hidden">{label}</span>
+                {isActive && <span className="sr-only">(current)</span>}
               </button>
             )
           })}
         </nav>
 
-        <div className="hidden">
-          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">
-            Manage
-          </p>
-
+        {/* Quick Search / Workspace Pill */}
+        <div className="shrink-0">
           <button
             type="button"
-            className="group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium text-[var(--text)] transition hover:bg-[var(--bg)] hover:text-[var(--ink)]"
+            onClick={() => onOpenCommandBar?.()}
+            aria-label="Search ideas"
+            className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 pr-3 text-left shadow-[var(--card-shadow)] transition hover:border-[var(--ink)]/20 hover:bg-[var(--surface)]"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted)] group-hover:text-[var(--ink)]">
-              <Settings className="h-[17px] w-[17px]" />
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
+              <Search className="h-3.5 w-3.5" strokeWidth={2.2} />
             </span>
-            Settings
+            <span className="hidden text-xs font-medium text-[var(--ink)] sm:inline">
+              Quick search
+            </span>
+            <kbd className="hidden rounded-md border border-[var(--border)] bg-[var(--muted-bg)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--muted)] lg:inline-block">
+              Ctrl K
+            </kbd>
           </button>
         </div>
       </div>
-
-      {/* Bottom identity block */}
-      <div className="shrink-0 border-l border-[var(--border)] pl-2 sm:pl-5">
-        <button
-          type="button"
-          className="flex items-center gap-2 rounded-full p-1.5 text-left transition hover:bg-[var(--bg)]"
-        >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--icon-tile)] text-xs font-bold text-[var(--ink)]">
-            U
-          </span>
-
-          <span className="min-w-0 flex-1">
-            <span className="hidden truncate text-sm font-semibold text-[var(--ink)] sm:block">
-              User
-            </span>
-            
-          </span>
-
-          <ChevronDown className="hidden h-4 w-4 text-[var(--muted)] sm:block" />
-        </button>
-
-        
-      </div>
-    </aside>
+    </header>
   )
 }

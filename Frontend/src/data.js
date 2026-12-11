@@ -17,7 +17,7 @@ export function resultBadgeClass(result) {
     return 'bg-[var(--danger-bg)] text-[var(--danger-text)]'
   }
 
-  return 'bg-[var(--icon-tile)] text-[var(--ink)]'
+  return 'bg-[var(--muted-bg)] text-[var(--ink)]'
 }
 
 // Seed data for the analyses list — analyses created via "New Analysis"

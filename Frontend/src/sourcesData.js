@@ -7,14 +7,14 @@ export const sourceFilters = [
 ]
 
 const BADGE_STYLES = {
-  'Consumer Product': 'bg-[var(--icon-tile)] text-[var(--ink)]',
-  'Research Paper': 'bg-[var(--icon-tile)] text-[var(--ink)]',
-  'Open Source Project': 'bg-[var(--icon-tile)] text-[var(--ink)]',
-  Patent: 'bg-[var(--icon-tile)] text-[var(--ink)]',
+  'Consumer Product': 'bg-[var(--pastel-yellow)] text-[var(--warning-text)]',
+  'Research Paper': 'bg-[var(--pastel-blue)] text-[var(--ink)]',
+  'Open Source Project': 'bg-[var(--pastel-lime)] text-[var(--ink)]',
+  Patent: 'bg-[var(--pastel-lavender)] text-[var(--ink)]',
 }
 
 export function badgeClass(badge) {
-  return BADGE_STYLES[badge] ?? 'bg-[var(--icon-tile)] text-[var(--ink)]'
+  return BADGE_STYLES[badge] ?? 'bg-[var(--muted-bg)] text-[var(--ink)]'
 }
 
 export const sources = [

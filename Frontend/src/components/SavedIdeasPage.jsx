@@ -1,62 +1,76 @@
-import { Bell, ChevronRight } from 'lucide-react'
+import { Bookmark, ChevronRight, FileText } from 'lucide-react'
 import { ANALYSIS_ICONS } from './analysisIcons'
 import VerdictBadge from './VerdictBadge'
 
 export default function SavedIdeasPage({ savedIdeas, onSelect }) {
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="mb-6 flex items-start justify-between">
+    <div className="mx-auto max-w-5xl space-y-6 pt-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-[var(--ink)]">Saved Ideas</h1>
-          <p className="mt-1 text-sm text-[var(--text)]">
-            Reports you&rsquo;ve saved for later.
+          <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink)]">
+            Saved ideas
+          </h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Reports you&rsquo;ve bookmarked for quick comparison and follow-up.
           </p>
         </div>
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="rounded-full p-2 text-[var(--muted)] transition-colors hover:bg-[var(--bg)] hover:text-[var(--ink)]"
-        >
-          <Bell className="h-5 w-5" />
-        </button>
+
+        <span className="inline-flex w-fit items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink)] shadow-[var(--card-shadow)]">
+          {savedIdeas.length} {savedIdeas.length === 1 ? 'saved' : 'saved'}
+        </span>
       </div>
 
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)]">
+      <section className="overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-6">
         {savedIdeas.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[var(--text)]">
-            No saved ideas yet — open an analysis result and hit &ldquo;Save Report&rdquo; to keep
-            it here.
-          </p>
+          <div className="py-12 text-center">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--pastel-lime)] text-[var(--ink)]">
+              <Bookmark className="h-5 w-5" />
+            </span>
+            <p className="mt-3 text-sm font-medium text-[var(--ink)]">
+              No saved ideas yet
+            </p>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              Open an analysis result and select &ldquo;Save report&rdquo; to keep it here.
+            </p>
+          </div>
         ) : (
           <>
-            <div className="grid grid-cols-[1fr_180px_140px_24px] gap-4 border-b border-[var(--border)] px-1 pb-3 text-xs font-medium tracking-wide text-[var(--muted)]">
-              <span>IDEA</span>
-              <span>RESULT</span>
-              <span>SAVED ON</span>
+            <div className="hidden grid-cols-[minmax(0,1fr)_170px_120px_24px] gap-4 border-b border-[var(--border)] px-3 pb-3 text-xs font-medium text-[var(--muted)] md:grid">
+              <span>Idea</span>
+              <span>Verdict</span>
+              <span>Saved on</span>
               <span />
             </div>
 
-            <ul>
+            <ul className="divide-y divide-[var(--border)]">
               {savedIdeas.map((item) => {
-                const Icon = ANALYSIS_ICONS[item.icon]
+                const Icon = ANALYSIS_ICONS[item.icon] || FileText
                 return (
                   <li key={item.id}>
                     <button
                       type="button"
                       onClick={() => onSelect?.(item)}
-                      className="grid w-full grid-cols-[1fr_180px_140px_24px] items-center gap-4 border-b border-[var(--border)] px-1 py-4 text-left last:border-b-0 hover:bg-[var(--surface)]"
+                      className="group flex w-full flex-col gap-3 rounded-2xl px-3 py-4 text-left transition hover:bg-[var(--muted-bg)] md:grid md:grid-cols-[minmax(0,1fr)_170px_120px_24px] md:items-center md:gap-4"
                     >
-                      <span className="flex items-center gap-3">
-                        <span
-                          className={`flex h-9 w-9 items-center justify-center rounded-lg ${item.iconBg}`}
-                        >
-                          <Icon className="h-[18px] w-[18px]" />
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--pastel-green)] text-[var(--success-text)]">
+                          <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
                         </span>
-                        <span className="text-sm font-medium text-[var(--ink)]">{item.title}</span>
+                        <span className="truncate text-sm font-medium text-[var(--ink)]">
+                          {item.title}
+                        </span>
                       </span>
-                      <VerdictBadge value={item.result} className="inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold" />
-                      <span className="text-sm text-[var(--muted)]">{item.date}</span>
-                      <ChevronRight className="h-4 w-4 text-[var(--muted)]" />
+
+                      <div className="flex items-center justify-between gap-2 pl-12 md:contents md:pl-0">
+                        <VerdictBadge
+                          value={item.result}
+                          className="inline-flex w-fit items-center rounded-full px-2.5 py-1 text-xs font-medium"
+                        />
+                        <span className="text-xs text-[var(--muted)] md:text-sm">
+                          {item.date}
+                        </span>
+                        <ChevronRight className="hidden h-4 w-4 text-[var(--muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--ink)] md:block" />
+                      </div>
                     </button>
                   </li>
                 )

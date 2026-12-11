@@ -3,7 +3,6 @@ import {
   FileText,
   Bookmark,
   Target,
-  ArrowUpRight,
 } from 'lucide-react'
 
 export default function DashboardStats({ analyses = [], savedIdeas = [] }) {
@@ -26,59 +25,69 @@ export default function DashboardStats({ analyses = [], savedIdeas = [] }) {
 
     return [
       {
-        label: 'Total Analyses',
+        label: 'Total analyses',
         value: String(totalAnalyses),
-        note: totalAnalyses === 1 ? '1 analysis completed' : `${totalAnalyses} analyses completed`,
+        note: totalAnalyses === 1 ? '1 idea scanned' : `${totalAnalyses} ideas scanned`,
         icon: FileText,
-        iconClass: 'bg-[var(--icon-tile)] text-[var(--ink)]',
+        cardBg: 'bg-[var(--pastel-blue)]',
       },
       {
-        label: 'Saved Ideas',
-        value: String(totalSaved),
-        note: totalSaved === 1 ? '1 bookmarked idea' : `${totalSaved} bookmarked ideas`,
-        icon: Bookmark,
-        iconClass: 'bg-[var(--success-bg)] text-[var(--success-text)]',
-      },
-      {
-        label: 'Potential Gaps',
+        label: 'Potential gaps',
         value: String(potentialGapsCount),
-        note: potentialGapsCount === 1 ? '1 gap identified' : `${potentialGapsCount} gaps identified`,
+        note: potentialGapsCount === 1 ? '1 opportunity found' : `${potentialGapsCount} opportunities found`,
         icon: Target,
-        iconClass: 'bg-[var(--icon-tile)] text-[var(--ink)]',
+        cardBg: 'bg-[var(--pastel-green)]',
+      },
+      {
+        label: 'Saved ideas',
+        value: String(totalSaved),
+        note: totalSaved === 1 ? '1 report bookmarked' : `${totalSaved} reports bookmarked`,
+        icon: Bookmark,
+        cardBg: 'bg-[var(--pastel-lime)]',
       },
     ]
   }, [analyses, savedIdeas])
 
   return (
-    <section className="mb-5 grid grid-cols-1 gap-3 rounded-[28px] p-3 sm:grid-cols-3">
-      {stats.map(({ label, value, note, icon: Icon, iconClass }) => (
-        <div
-          key={label}
-          className="rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] transition hover:-translate-y-0.5 hover:bg-[var(--surface)] sm:p-5"
-        >
-          <div className="flex items-start justify-between">
-            <span
-              className={`flex h-10 w-10 items-center justify-center rounded-xl ${iconClass}`}
-            >
-              <Icon className="h-5 w-5" />
-            </span>
-
-            <ArrowUpRight className="h-4 w-4 text-[var(--muted)]" />
-          </div>
-
-          <p className="mt-4 text-xs font-medium text-[var(--muted)]">
-            {label}
-          </p>
-
-          <p className="mt-1 text-2xl font-bold tracking-tight text-[var(--ink)]">
-            {value}
-          </p>
-
-          <p className="mt-2 text-xs font-medium text-[var(--muted)]">
-            {note}
+    <section className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)] sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-base font-semibold text-[var(--ink)]">
+            Innovation report
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
+            Live metrics across your evaluated concepts and bookmarks.
           </p>
         </div>
-      ))}
+
+        <span className="rounded-full border border-[var(--border)] bg-[var(--muted-bg)] px-3 py-1 text-xs font-medium text-[var(--muted)]">
+          Workspace live
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {stats.map(({ label, value, note, icon: Icon, cardBg }) => (
+          <div
+            key={label}
+            className={`rounded-[18px] ${cardBg} p-4 transition duration-200 hover:-translate-y-0.5 sm:p-5`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[var(--ink)]/75">
+                {label}
+              </p>
+              <Icon className="h-4 w-4 text-[var(--ink)]/60" strokeWidth={1.8} />
+            </div>
+
+            <p className="mt-3 text-3xl font-semibold tracking-tight text-[var(--ink)]">
+              {value}
+            </p>
+
+            <p className="mt-2 text-xs text-[var(--ink)]/65">
+              {note}
+            </p>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }

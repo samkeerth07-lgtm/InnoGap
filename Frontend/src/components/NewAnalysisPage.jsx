@@ -3,7 +3,6 @@ import {
   ArrowRight,
   AlertCircle,
   Sparkles,
-  Layers,
   Wand2,
 } from 'lucide-react'
 import FormField from './FormField'
@@ -82,37 +81,42 @@ export default function NewAnalysisPage({
   }
 
   return (
-    <div className="mx-auto max-w-3xl pb-12">
+    <div className="mx-auto max-w-3xl space-y-6 pb-12 pt-2">
       {/* Header */}
-      <header className="mb-6">
-        <p className="mb-2 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">
-          <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
-          Smart Idea Canvas
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-          Start New Innovation Analysis
+      <header>
+        <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--muted)] shadow-[var(--card-shadow)]">
+          <span className="h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--ink)]/15" />
+          <span>New idea workspace</span>
+        </div>
+
+        <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-[36px]">
+          Start new innovation analysis
         </h1>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--text)]">
-          Define your innovation hypothesis. InnoGap will scan academic literature, explore open-source repositories, and identify your technical gap.
+
+        <p className="mt-1.5 max-w-xl text-sm leading-6 text-[var(--muted)]">
+          Define your real-world problem and proposed solution. InnoGap scans GitHub repositories and OpenAlex research papers to pinpoint what already exists and where the gap is.
         </p>
       </header>
 
       {/* Quick 1-Click Templates */}
-      <div className="mb-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
-        <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)] mb-2.5">
-          <Wand2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-          <span>Quick Test Ideas (Click to auto-fill):</span>
+      <div className="rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--card-shadow)] sm:p-5">
+        <div className="mb-3 flex items-center gap-2 text-xs font-medium text-[var(--ink)]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--pastel-lime)] text-[var(--ink)]">
+            <Wand2 className="h-3.5 w-3.5" />
+          </span>
+          <span>Quick example ideas (click to pre-fill)</span>
         </div>
+
         <div className="flex flex-wrap gap-2">
           {QUICK_TEMPLATES.map((tmpl) => (
             <button
               key={tmpl.label}
               type="button"
               onClick={() => applyTemplate(tmpl)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--icon-tile)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--accent-tint)] hover:border-[var(--ink)] transition"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted-bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--ink)]/25 hover:bg-[var(--pastel-lime)]"
             >
               <Sparkles className="h-3 w-3 text-[var(--muted)]" />
-              {tmpl.label}
+              <span>{tmpl.label}</span>
             </button>
           ))}
         </div>
@@ -120,17 +124,17 @@ export default function NewAnalysisPage({
 
       {/* Error Banner */}
       {error && (
-        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
+        <div className="flex items-start gap-3 rounded-[20px] border border-[var(--error)]/25 bg-[var(--pastel-red)] p-4 text-[var(--danger-text)]">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--error)]" />
           <div className="flex-1 text-sm leading-6">
-            <p className="font-semibold">Analysis Failed</p>
-            <p className="mt-1 text-xs opacity-90">{error}</p>
+            <p className="font-semibold">Analysis could not be completed</p>
+            <p className="mt-0.5 text-xs opacity-90">{error}</p>
           </div>
           {onClearError && (
             <button
               type="button"
               onClick={onClearError}
-              className="text-xs font-semibold hover:underline"
+              className="rounded-full bg-[var(--surface)]/70 px-3 py-1 text-xs font-medium text-[var(--danger-text)] transition hover:bg-[var(--surface)]"
             >
               Dismiss
             </button>
@@ -144,37 +148,40 @@ export default function NewAnalysisPage({
           event.preventDefault()
           handleSubmit()
         }}
-        className="rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--card-shadow)] backdrop-blur sm:p-8"
+        className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)] sm:p-8"
       >
         <div className="space-y-6">
           {/* Domain Tags Selection */}
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] block mb-2">
-              Optional Domain Focus
+            <label className="mb-2.5 block text-xs font-medium text-[var(--muted)]">
+              Optional domain focus
             </label>
-            <div className="flex flex-wrap gap-1.5">
-              {DOMAIN_CHIPS.map((dom) => (
-                <button
-                  key={dom}
-                  type="button"
-                  onClick={() => setSelectedDomain(selectedDomain === dom ? '' : dom)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                    selectedDomain === dom
-                      ? 'bg-[var(--ink)] text-[var(--surface)] shadow-sm'
-                      : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--icon-tile)]'
-                  }`}
-                >
-                  {dom}
-                </button>
-              ))}
+            <div className="flex flex-wrap gap-2">
+              {DOMAIN_CHIPS.map((dom) => {
+                const isSelected = selectedDomain === dom
+                return (
+                  <button
+                    key={dom}
+                    type="button"
+                    onClick={() => setSelectedDomain(isSelected ? '' : dom)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                      isSelected
+                        ? 'bg-[var(--btn-primary)] text-[var(--btn-primary-text)] shadow-sm'
+                        : 'border border-[var(--border)] bg-[var(--muted-bg)] text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {dom}
+                  </button>
+                )
+              })}
             </div>
           </div>
 
           <FormField
             id="analysis-problem"
-            label="Problem Statement"
-            hint="What core problem, friction, or inefficiency are you trying to solve?"
-            placeholder="e.g. Existing solar streetlights operate on static schedules rather than traffic patterns, wasting massive grid power..."
+            label="Problem statement"
+            hint="What core real-world problem, friction, or inefficiency are you trying to solve?"
+            placeholder="e.g. Small business owners spend hours manually tracking daily sales records, pending payments, and financial summaries..."
             value={problem}
             disabled={isAnalyzing}
             onChange={(e) => {
@@ -185,9 +192,9 @@ export default function NewAnalysisPage({
 
           <FormField
             id="analysis-solution"
-            label="Your Proposed Solution"
-            hint="How do you plan to solve this? Mention hardware, sensors, algorithms, or unique architecture."
-            placeholder="e.g. Install LoRaWAN-connected PIR mesh sensors on poles that dynamically dim lamps to 20% and illuminate to 100% when pedestrians or vehicles approach..."
+            label="Your proposed solution"
+            hint="How do you plan to solve it? Describe workflows, users, architecture, or key features."
+            placeholder="e.g. A natural-language operations assistant that breaks requests into reviewable steps, tracks payments, and generates daily reports..."
             value={solution}
             disabled={isAnalyzing}
             onChange={(e) => {
@@ -197,22 +204,24 @@ export default function NewAnalysisPage({
           />
         </div>
 
-        <div className="mt-8 flex items-center justify-between border-t border-[var(--border)] pt-6">
+        <div className="mt-8 flex flex-col gap-4 border-t border-[var(--border)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[var(--muted)]">
-            {isValid ? 'Ready to launch multi-agent research scan.' : 'Enter both Problem and Solution to start.'}
+            {isValid
+              ? 'Ready to scan GitHub and OpenAlex prior art.'
+              : 'Enter both a problem statement and a proposed solution to start.'}
           </p>
 
           <button
             type="submit"
             disabled={!isValid || isAnalyzing}
             aria-disabled={!isValid || isAnalyzing}
-            className={`flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold shadow-md transition-all ${
+            className={`inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition ${
               isValid && !isAnalyzing
-                ? 'bg-[var(--accent)] text-[var(--on-accent)] hover:brightness-95 hover:-translate-y-0.5'
-                : 'cursor-not-allowed bg-[var(--accent-disabled)] text-[var(--on-accent)] opacity-50'
+                ? 'bg-[var(--btn-primary)] text-[var(--btn-primary-text)] shadow-sm hover:-translate-y-0.5 hover:bg-[var(--btn-primary-hover)]'
+                : 'cursor-not-allowed bg-[var(--muted-bg)] text-[var(--muted)]'
             }`}
           >
-            Launch Investigation
+            <span>Launch investigation</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
