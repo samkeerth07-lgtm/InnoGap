@@ -6,6 +6,9 @@ import {
   Search,
   Lightbulb,
 } from 'lucide-react'
+import { useState } from 'react'
+import Login from '../pages/login'
+
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutGrid },

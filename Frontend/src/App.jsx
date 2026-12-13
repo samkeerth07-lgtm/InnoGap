@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import axios from "axios";
 
 import Sidebar from './components/Sidebar'
 import PageHeader from './components/PageHeader'
@@ -12,6 +13,8 @@ import SourcesPage from './components/SourcesPage'
 import MyAnalysesPage from './components/MyAnalysesPage'
 import SavedIdeasPage from './components/SavedIdeasPage'
 import CommandBarModal from './components/CommandBarModal'
+import Login from "./pages/login"
+import SignUp from "./pages/signup"
 
 import { initialAnalyses } from './data'
 import { mockAnalysisResult } from './analysisData'
@@ -49,7 +52,7 @@ export default function App() {
         const parsed = JSON.parse(stored)
         if (Array.isArray(parsed) && parsed.length > 0) return parsed
       }
-    } catch (_) {}
+    } catch (_) { }
     return initialAnalyses
   })
   const [savedIdeas, setSavedIdeas] = useState(() => {
@@ -59,26 +62,28 @@ export default function App() {
         const parsed = JSON.parse(stored)
         if (Array.isArray(parsed)) return parsed
       }
-    } catch (_) {}
+    } catch (_) { }
     return []
   })
 
   useEffect(() => {
     try {
       localStorage.setItem('innogap_analyses', JSON.stringify(analyses))
-    } catch (_) {}
+    } catch (_) { }
   }, [analyses])
 
   useEffect(() => {
     try {
       localStorage.setItem('innogap_saved_ideas', JSON.stringify(savedIdeas))
-    } catch (_) {}
+    } catch (_) { }
   }, [savedIdeas])
   const [activeResult, setActiveResult] = useState(mockAnalysisResult)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [analysisError, setAnalysisError] = useState(null)
   const [isCommandBarOpen, setIsCommandBarOpen] = useState(false)
   const [pivotData, setPivotData] = useState(null)
+  const [loginuser, setLoginUser] = useState(null);
+  const [signinUser, setSignInUser] = useState(null);
 
 
   // -----------------------------------
@@ -190,7 +195,7 @@ export default function App() {
           } else if (errData.error) {
             errMessage = typeof errData.error === 'string' ? errData.error : JSON.stringify(errData.error)
           }
-        } catch (_) {}
+        } catch (_) { }
         throw new Error(errMessage)
       }
 
@@ -303,7 +308,7 @@ export default function App() {
   // -----------------------------------
   const sidebarActive =
     page === 'analysis-result' ||
-    page === 'sources'
+      page === 'sources'
       ? 'new-analysis'
       : page
 
@@ -464,6 +469,22 @@ export default function App() {
             />
           )}
 
+          {page == 'login' && (
+            <Login
+              onNavigate={setPage}
+              onLoginSuccess={(loggedInUser) => {
+                setLoginUser(loggedInUser);
+              }} />
+          )}
+
+          {page == 'signup' && (
+            <SignUp
+              onNavigate={setPage}
+              onSignupSuccess={(e) => {
+                setSignInUser(e);
+              }}
+            />
+          )}
         </div>
       </main>
 

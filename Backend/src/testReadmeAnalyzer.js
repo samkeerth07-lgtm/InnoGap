@@ -1,8 +1,6 @@
 require("dotenv").config();
 
-const {
-  analyzeReadme
-} = require("./analyzers/readmeAnalyzer");
+const { analyzeReadme } = require("./analyzers/readmeAnalyzer");
 
 
 const test = async () => {
