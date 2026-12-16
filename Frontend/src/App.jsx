@@ -365,9 +365,10 @@ export default function App() {
                   grid-cols-1
                   gap-6
                   xl:grid-cols-[minmax(0,1fr)_350px]
+                  xl:grid-rows-[auto_auto]
                 "
               >
-                <div className="space-y-6 min-w-0">
+                <div className="space-y-6 min-w-0 xl:col-start-1 xl:row-span-2 xl:grid xl:grid-rows-[subgrid] xl:gap-6 xl:space-y-0">
                   <DashboardStats analyses={analyses} savedIdeas={savedIdeas} />
 
                   <RecentAnalyses

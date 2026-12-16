@@ -39,7 +39,7 @@ const STEPS = [
 
 export default function HowItWorks({ analysesCount = 0, onStartAnalysis }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 xl:col-start-2 xl:row-span-2 xl:grid xl:grid-rows-[subgrid] xl:gap-6 xl:space-y-0">
       {/* Featured Lime Quick-Action Card (matching reference screenshot) */}
       <section className="rounded-[24px] bg-[var(--accent)] p-5 text-[var(--on-accent)] shadow-[var(--card-shadow)] sm:p-6">
         <div className="flex items-center justify-between gap-2">
@@ -98,7 +98,7 @@ export default function HowItWorks({ analysesCount = 0, onStartAnalysis }) {
             return (
               <div
                 key={step.number}
-                className="flex items-start gap-3 rounded-2xl p-2 transition hover:bg-[var(--muted-bg)]"
+                className="grid min-h-[72px] grid-cols-[36px_minmax(0,1fr)] items-center gap-3 rounded-2xl p-2 transition hover:bg-[var(--muted-bg)]"
               >
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${step.tileBg} text-[var(--ink)]`}
